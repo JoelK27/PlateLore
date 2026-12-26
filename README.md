@@ -1,132 +1,250 @@
 # Gym-Logbuch
 
-Trainings-Logbuch fürs Fitnessstudio als Web-App. Sätze abhaken, Pause läuft von selbst, und beim nächsten Training schlägt die App das passende Gewicht vor. Sie läuft offline, ohne Konto und ohne Server.
+**Satz abhaken, Pause läuft, nächstes Gewicht steht fest.** Ein Trainings-Logbuch fürs Fitnessstudio, das ohne Konto auskommt, offline funktioniert und deine Daten auf deinem Gerät lässt.
 
-**App öffnen:** https://joelk27.github.io/Platelore
+### [→ App öffnen](https://joelk27.github.io/gym/)
+
+| Startseite | Training | Übungen | Fortschritt |
+|:---:|:---:|:---:|:---:|
+| ![Startseite mit dem nächsten Training Push A](docs/start.png) | ![Satz-Tabelle mit laufender Pause](docs/training.png) | ![Übungsliste mit Suche und Filtern](docs/uebungen.png) | ![Kalender und Sätze pro Muskel](docs/fortschritt.png) |
+
+<sub>Screenshots mit Beispieldaten</sub>
+
+**Für Nutzer:** [Funktionen](#funktionen) · [Installieren](#installieren) · [Erstes Training](#dein-erstes-training) · [Gewichtsvorschläge](#wie-die-app-das-gewicht-steigert) · [Fragen](#häufige-fragen)
+**Für Entwickler:** [Loslegen](#loslegen) · [Architektur](#architektur) · [Datenmodell](#datenmodell) · [Erweitern](#erweitern) · [Veröffentlichen](#veröffentlichen)
+
+---
+
+# Für Nutzer
 
 ## Funktionen
 
-- **Trainingsplan:** Push/Pull/Beine für 4 bis 6 Trainings pro Woche als Standard, dazu Ober/Unter und Ganzkörper. Ziele: Muskelaufbau, Kraft oder Allgemein fit. Alle Tage und Übungen sind anpassbar.
-- **Training:** Satz-Tabelle mit den Werten vom letzten Mal, automatischer Pausen-Timer, Aufwärm- und Dropsätze, Übungstausch, Scheiben pro Seite bei Langhantelübungen und ein Vollbild, in dem ein Tipp irgendwo den Satz abhakt.
-- **442 Übungen:** Suche (auch mit gängigen englischen Begriffen), Filter nach Muskelgruppe und Gerät, eigene Übungen und Notizen.
-- **Fortschritt:** Kalender, Sätze pro Muskel, bewegtes Gewicht pro Woche, Kurven, Bestleistungen und geschätztes 1RM.
-- **Backup:** Plan und Verlauf als Text kopieren und wieder einspielen.
+- **Vorschläge statt Rätselraten:** Die App kennt deine letzten Werte und sagt dir, wann das Gewicht steigen kann.
+- **Fertiger Plan:** Push/Pull/Beine für 4 bis 6 Trainings pro Woche. Alternativ Ober/Unter oder Ganzkörper, jeweils für Muskelaufbau, Kraft oder allgemeine Fitness.
+- **Schnell im Studio:** große Tasten, automatischer Pausen-Timer und ein Vollbild, in dem ein Tipp irgendwo den Satz abhakt.
+- **Gerät besetzt?** Übung gegen eine direkte Alternative tauschen oder einfach eine andere vorziehen.
+- **442 Übungen** mit Suche und Filtern nach Muskelgruppe und Gerät. Eigene Übungen lassen sich ergänzen.
+- **Scheiben-Anzeige:** Bei Langhantelübungen siehst du, was auf jede Seite gehört.
+- **Fortschritt:** Kalender, Kurven, Bestleistungen, Sätze pro Muskel und geschätztes Maximalgewicht (1RM).
 
-## Auf dem iPhone installieren
+## Installieren
 
-1. Die Adresse oben in Safari öffnen.
+**iPhone** (iOS 17.5 oder neuer)
+1. Die [App](https://joelk27.github.io/gym/) in Safari öffnen.
 2. Teilen → „Zum Home-Bildschirm“.
-3. Die App danach immer über das Icon starten. Safari und die installierte App haben getrennte Speicher.
 
-Benötigt iOS 17.5 oder neuer.
+**Android**
+1. Die [App](https://joelk27.github.io/gym/) in Chrome öffnen.
+2. Menü → „Zum Startbildschirm hinzufügen“ oder „App installieren“.
 
-## So steigert die App das Gewicht
+Starte die App danach immer über das Icon. Auf dem iPhone haben Safari und die installierte App getrennte Speicher.
 
-Aufwärmsätze zählen nicht mit.
+## Dein erstes Training
+
+1. **Plan prüfen:** Unter *Plan* wählst du, wie oft du pro Woche trainierst. Jeder Tag lässt sich anpassen.
+2. **Starten:** *Training starten* antippen. Beim ersten Mal stellst du die Gewichte selbst ein. Nimm so viel, dass du noch ein bis zwei Wiederholungen übrig hättest.
+3. **Abhaken:** Nach jedem Satz auf *Satz fertig* tippen. Die Pause startet von selbst.
+4. **Abschließen:** Am Ende siehst du Dauer, bewegtes Gewicht und, sobald es Vergleichswerte gibt, neue Bestleistungen. Ab dem nächsten Mal schlägt die App die Gewichte vor.
+
+**Gut zu wissen:** Ein Tipp auf die Satznummer macht daraus einen Aufwärm- oder Dropsatz. Über `…` neben der Übung berechnet die App passende Aufwärmsätze.
+
+## Wie die App das Gewicht steigert
+
+Beispiel mit 3 Sätzen, 6–10 Wiederholungen und 60 kg:
 
 | Letztes Training | Vorschlag |
 |---|---|
-| Alle geplanten Sätze am oberen Ende des Wiederholungsbereichs | Gewicht rauf, z. B. +2,5 kg |
-| Innerhalb des Bereichs | Gleiches Gewicht, eine Wiederholung mehr |
-| Unter dem Bereich | Gleiches Gewicht, Ziel ist das untere Ende |
-| Zweimal in Folge unter dem Bereich | Rund 10 % leichter, mindestens ein Gewichtsschritt |
+| 10 / 10 / 10 | **62,5 kg**, Ziel 6 Wiederholungen |
+| 9 / 8 / 8 | 60 kg, Ziel 9 Wiederholungen |
+| 6 / 5 / 5 | 60 kg, Ziel 6 Wiederholungen in jedem Satz |
+| Zweimal in Folge unter 6 | **55 kg**, neu aufbauen |
 
-Bei assistierten Übungen ist es umgekehrt: Fortschritt heißt weniger Unterstützung. Der Gewichtsschritt lässt sich pro Übung im Plan einstellen.
+Bei assistierten Klimmzügen und Dips ist es umgekehrt: Fortschritt heißt weniger Unterstützung. Wie stark das Gewicht steigt, stellst du pro Übung im Plan ein.
 
-Das 1RM wird nach der Epley-Formel geschätzt: `Gewicht × (1 + Wiederholungen / 30)`.
+> Die Vorschläge sind eine einfache Rechenregel. Sie ersetzen weder einen Trainer noch ärztlichen Rat. Bei Schmerzen geh vom Gewicht runter oder hör auf.
 
-## Daten und Datenschutz
+## Häufige Fragen
 
-Alles liegt im `localStorage` des Browsers unter dem Schlüssel `gym.v1`. Die App überträgt nichts an einen Server. Wer die Website-Daten löscht, verliert auch den Verlauf. Deshalb ab und zu unter **Plan → Backup kopieren** sichern, besonders vor einem Handywechsel.
+**Wo liegen meine Daten?**
+Nur im Speicher der App auf deinem Gerät. Die App hat keinen eigenen Server, kein Konto und kein Tracking. Ausgeliefert wird sie über GitHub Pages.
 
-## Lokal starten
+**Wie übertrage ich alles auf ein neues Handy?**
+*Plan → Backup kopieren*, den Text zum Beispiel in deine Notizen einfügen und am neuen Handy über *Backup einspielen* laden. Mach das auch ab und zu zur Sicherheit: Wer die Website-Daten löscht, verliert den Verlauf.
 
-Es gibt keine Abhängigkeiten und keinen Build-Schritt. Wegen der ES-Module braucht die App aber einen Webserver, ein Doppelklick auf `index.html` reicht nicht.
+**Warum höre ich keinen Ton am Ende der Pause?**
+Der Ton kommt nur, solange die App offen und der Bildschirm an ist. Prüfe außerdem Lautstärke und Stummschaltung.
+
+**Ich habe mich vertippt. Kann ich das ändern?**
+Ja. Während des Trainings direkt in der Tabelle, danach unter *Fortschritt* im jeweiligen Training.
+
+**Muss ich an festen Wochentagen trainieren?**
+Nein. Die Trainingstage laufen der Reihe nach durch, egal wann du gehst.
+
+---
+
+# Für Entwickler
+
+HTML, CSS und JavaScript mit ES-Modulen. Kein Framework, keine Abhängigkeiten, kein Build-Schritt.
+
+## Loslegen
+
+Im Ordner `gym` einen Webserver starten:
 
 ```bash
-cd gym
 python -m http.server
 ```
 
-Danach http://localhost:8000 öffnen.
+Danach http://localhost:8000 öffnen. Ein Doppelklick auf `index.html` reicht nicht, weil Browser ES-Module nur über einen Server laden.
 
-Der Service Worker liefert auch lokal aus dem Cache. Beim Entwickeln daher in den Browser-Entwicklertools unter *Application → Service Workers* die Option *Bypass for network* einschalten.
+> **Änderungen erscheinen nicht?** Der Service Worker liefert aus dem Cache. In den Entwicklertools von Chrome unter *Application → Service Workers* die Option *Bypass for network* einschalten.
 
-## Aufbau
+## Architektur
+
+```mermaid
+flowchart LR
+  A[Tipp auf data-act] --> B[main.js]
+  B --> C[actions.js]
+  C --> D[state und ui ändern]
+  D --> E["save()"]
+  D --> F["render()"]
+  F --> G[views/]
+```
+
+Drei Regeln reichen zum Verstehen:
+
+1. **`state` wird gespeichert, `ui` nicht.** Trainingsdaten gehören in `state`, etwa der offene Reiter in `ui`.
+2. **Ansichten geben HTML als Text zurück.** `render()` setzt ihn ein.
+3. **Fremder Text läuft durch `escapeHtml()`.** Das gilt für alles, was Nutzer eingeben oder per Backup einspielen.
 
 ```
 gym/
-├── index.html             Grundgerüst der Seite
-├── manifest.json          Name, Farben und Icons der installierten App
-├── sw.js                  Service Worker für den Offline-Betrieb
-├── data/
-│   ├── exercises.js       Übungen, Geräte, Muskelnamen
-│   ├── plans.js           Ziele, Plan-Vorlagen, Gewichtsschritte
-│   ├── equipment.js       Einheiten und Hantelscheiben
-│   ├── muscle-shapes.js   SVG-Pfade der Muskelkarte
-│   └── synonyms.js        Suchbegriffe
-├── icons/                 App-Icons
+├── index.html          Grundgerüst
+├── manifest.json       Name, Farben und Icons der installierten App
+├── sw.js               Service Worker, Offline-Betrieb
+├── data/               Übungen, Pläne, Geräte, Muskelformen, Suchbegriffe
+├── docs/               Bilder für diese README
+├── icons/
 └── src/
-    ├── css/
-    │   ├── base.css       Farben, Schrift, Grundelemente
-    │   ├── start.css      Startseite und Listen
-    │   ├── workout.css    Navigation und laufendes Training
-    │   └── pages.css      Übungen, Fortschritt, Plan, Blätter
-    ├── fonts/             Archivo
+    ├── css/            base, start, workout, pages
+    ├── fonts/
     └── js/
-        ├── main.js        Einstieg, Ereignisse
-        ├── actions.js     Aktionen zu data-act="…"
-        ├── render.js      Zeichnet Ansichten und Blätter
-        ├── state.js       Zustand, Speichern, Übernahme alter Daten
-        ├── stats.js       Auswertung und Gewichtsvorschläge
-        ├── plan.js        Pläne erzeugen und abfragen
-        ├── exercises.js   Zugriff auf die Übungen
-        ├── device.js      Ton, Vibration, Bildschirm anlassen
-        ├── utils.js       Kleine Helfer
-        ├── components/    Muskelkarte, Kurve, Scheiben, Icons, Meldungen
-        └── views/         Start, Training, Übungen, Fortschritt, Plan
+        ├── main.js         Einstieg, Ereignisse
+        ├── actions.js      Aktionen zu data-act
+        ├── render.js       Zeichnet Ansichten und Blätter
+        ├── state.js        Laden, Speichern, Übernahme alter Daten
+        ├── stats.js        Auswertung, Gewichtsvorschläge
+        ├── plan.js         Pläne erzeugen und abfragen
+        ├── exercises.js    Zugriff auf die Übungen
+        ├── device.js       Ton, Vibration, Bildschirm anlassen
+        ├── utils.js        Kleine Helfer
+        ├── components/     Muskelkarte, Kurve, Scheiben, Icons, Meldungen
+        └── views/          Start, Training, Übungen, Fortschritt, Plan
 ```
 
-**Ablauf:** Ein Tipp auf ein Element mit `data-act="name"` ruft `actions.name()` auf. Die Aktion ändert `state` (gespeichert) oder `ui` (nur Oberfläche), ruft bei Bedarf `save()` auf und zeichnet mit `render()` neu.
+## Datenmodell
 
-## Häufige Änderungen
+Alles liegt als JSON im `localStorage` unter `gym.v1`. Die Feldnamen sind kurz, weil sie in jedem Datensatz stehen:
 
-### Übung ergänzen
+```js
+{
+  v: 2,                          // Version des Datenformats
+  plan: {
+    tpl: 'ppl', goal: 'hyp', freq: 5,
+    days: [{
+      id, name: 'Push A', c: 'push',           // c = Farbe: push, pull, legs, full
+      ex: [{ id, name, sets: 3, lo: 6, hi: 10, // Wiederholungen von/bis
+             rest: 120, step: 2.5 }]           // Pause in s, Steigerung in kg
+    }]
+  },
+  logs: [{                       // neuestes Training zuerst
+    id, t, end,                  // Beginn und Ende in Millisekunden
+    day, name, c,                // day = id des Plan-Tages
+    ex: [{ name, sets: [{ w: 60, r: 10, k: 'W' }] }]
+  }],                            // k fehlt bei Arbeitssätzen, W = Aufwärmen, D = Dropsatz
+  run: null,                     // laufendes Training
+  custom: [],                    // eigene Übungen
+  notes: {},                     // Notizen, Schlüssel ist der Übungsname
+  set: { snd, vib, wl, bar },    // Ton, Vibration, Bildschirm an, Stangengewicht
+  old: null                      // voriger Plan
+}
+```
 
-In `data/exercises.js` eine Zeile in der passenden Gruppe einfügen:
+Wer das Format ändert, muss vorhandene Daten in `normalizeState()` in `state.js` umwandeln. Dort läuft auch jedes eingespielte Backup durch.
+
+## Erweitern
+
+### Übung hinzufügen
+
+In `data/exercises.js` eine Zeile in die passende Gruppe setzen:
 
 ```
-*Name der Übung|L
+*Bankdrücken (Langhantel)|L
+Plank|B|t
 ```
 
-- `*` am Anfang markiert eine Grundübung.
-- **Gerät:** `L` Langhantel, `K` Kurzhantel, `S` SZ-Stange, `M` Maschine, `Z` Kabelzug, `T` Multipresse, `B` Körpergewicht, `H` Kettlebell, `E` Band, `G` Sonstiges
-- **Art (optional, als drittes Feld):** `b` Körpergewicht, `a` assistiert, `t` Sekunden, `c` Cardio. Ohne Angabe gilt Gewicht × Wiederholungen, bei Gerät `B` Körpergewicht.
+| Teil | Bedeutung |
+|---|---|
+| `*` | Grundübung, bekommt andere Sätze und Pausen als Isolationsübungen |
+| Gerät | `L` Langhantel, `K` Kurzhantel, `S` SZ-Stange, `M` Maschine, `Z` Kabelzug, `T` Multipresse, `B` Körpergewicht, `H` Kettlebell, `E` Band, `G` Sonstiges |
+| Art, optional | `w` Gewicht, `b` Körpergewicht, `a` assistiert, `t` Sekunden, `c` Cardio. Standard ist `b` bei Gerät `B`, sonst `w`. |
 
-Übungen derselben Gruppe erscheinen beim Tauschen als direkte Alternativen. Bestehende Namen nicht umbenennen: Der Verlauf ist über den Namen verknüpft.
+Übungen derselben Gruppe gelten beim Tauschen als Alternativen.
 
-### Plan-Vorlage ändern
+> **Bestehende Übungen nicht umbenennen.** Der Verlauf hängt am Namen und wäre sonst nicht mehr zugeordnet.
 
-In `data/plans.js`: `PLAN_DAYS` enthält die Trainingstage, `PLAN_TEMPLATES` ihre Reihenfolge und `GOALS` Sätze, Wiederholungen und Pausen. Übungsnamen müssen genau so in `exercises.js` stehen. Bereits angelegte Pläne ändern sich dadurch nicht.
+### Plan-Vorlage hinzufügen
 
-### App umbenennen
+In `data/plans.js` die Tage in `PLAN_DAYS` anlegen und in `PLAN_TEMPLATES` aufnehmen. Die Auswahl in der App entsteht daraus automatisch. Die Übungsnamen müssen genau so in `exercises.js` stehen.
 
-Den Namen in `index.html` (`title`, `apple-mobile-web-app-title`), in `manifest.json` (`name`, `short_name`) und in `src/js/views/start.js` anpassen.
+### Button mit Aktion hinzufügen
+
+```js
+// in einer Ansicht
+`<button class="btn l" data-act="clearNotes">Notizen löschen</button>`
+
+// in actions.js, innerhalb von actions
+clearNotes() {
+  const before = state.notes;
+  state.notes = {};
+  save();
+  render();
+  toast('Notizen gelöscht', () => { state.notes = before; });
+},
+```
+
+Die Funktion als zweites Argument von `toast()` blendet „Rückgängig“ ein.
+
+### Farben ändern
+
+Die Farben der Trainingstage und beide Themen (hell und dunkel) stehen oben in `src/css/base.css`.
+
+## Testen
+
+Automatische Tests liegen dem Repo nicht bei. Vor jeder Veröffentlichung kurz durchspielen:
+
+- [ ] Training starten, Satz abhaken, Pause ablaufen lassen, Seite neu laden: Der Stand bleibt erhalten.
+- [ ] Training beenden: Es erscheint unter *Fortschritt*, und beim nächsten Mal stimmt der Vorschlag.
+- [ ] Backup kopieren und wieder einspielen.
+- [ ] Netzwerk ausschalten und neu laden: Die App startet.
+- [ ] Hell und dunkel sowie eine Breite von 320 px ansehen.
 
 ## Veröffentlichen
 
-1. In `sw.js` die `VERSION` erhöhen, z. B. von `gym-v3` auf `gym-v4`. Sonst zeigen installierte Apps weiter die alte Fassung.
-2. Neue Dateien in `sw.js` in die Liste `CORE` eintragen. Fehlt eine Datei, geht die App offline nicht vollständig. Steht dort eine Datei, die es nicht gibt, schlägt das Update fehl.
-3. Änderungen ins Repo laden. GitHub Pages veröffentlicht sie automatisch.
-4. Die App einmal öffnen, schließen und erneut öffnen.
+1. In `sw.js` die `VERSION` erhöhen, z. B. `gym-v3` → `gym-v4`. Sonst behalten installierte Apps die alte Fassung.
+2. Neue Dateien der App in die Liste `CORE` eintragen, gelöschte entfernen. **Eine Datei, die es nicht gibt, lässt das ganze Update scheitern.** `README.md` und `docs/` gehören nicht hinein.
+3. Pushen. GitHub Pages veröffentlicht automatisch.
+4. App öffnen, schließen und erneut öffnen: Die neue Version ist aktiv.
 
-## Bekannte Einschränkungen
+## Mitmachen
 
-- Der Pausenton kommt nur, solange die App offen und der Bildschirm an ist.
-- Vibration unterstützt Safari auf dem iPhone nicht.
-- Daten werden nicht zwischen Geräten synchronisiert. Dafür ist das Backup da.
-- Die Gewichtsvorschläge sind eine einfache Rechenregel und kein Ersatz für einen Trainer oder ärztlichen Rat.
+Fehler und Ideen gern als Issue melden, am besten mit Gerät, Browser und den Schritten bis zum Fehler. Für größere Änderungen bitte zuerst ein Issue öffnen.
 
-## Technik
+**Ideen für später**
+- Export als CSV
+- Supersätze
+- Automatische Tests für `stats.js`
+- Englische Oberfläche
 
-HTML, CSS und JavaScript ohne Framework. Die Schrift [Archivo](https://fonts.google.com/specimen/Archivo) steht unter der SIL Open Font License 1.1.
+## Lizenz
+
+Für den Code ist noch keine Lizenz festgelegt. Die Schrift [Archivo](https://github.com/Omnibus-Type/Archivo) steht unter der SIL Open Font License 1.1.
