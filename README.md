@@ -2,7 +2,7 @@
 
 **Satz abhaken, Pause läuft, nächstes Gewicht steht fest.** Ein Trainings-Logbuch fürs Fitnessstudio, das ohne Konto auskommt, offline funktioniert und deine Daten auf deinem Gerät lässt.
 
-### [→ App öffnen](https://joelk27.github.io/gym/)
+### [→ App öffnen](https://joelk27.github.io/PlateLore)
 
 | Startseite | Training | Übungen | Fortschritt |
 |:---:|:---:|:---:|:---:|
@@ -30,11 +30,11 @@
 ## Installieren
 
 **iPhone** (iOS 17.5 oder neuer)
-1. Die [App](https://joelk27.github.io/gym/) in Safari öffnen.
+1. Die [App](https://joelk27.github.io/PlateLore) in Safari öffnen.
 2. Teilen → „Zum Home-Bildschirm“.
 
 **Android**
-1. Die [App](https://joelk27.github.io/gym/) in Chrome öffnen.
+1. Die [App](https://joelk27.github.io/PlateLore) in Chrome öffnen.
 2. Menü → „Zum Startbildschirm hinzufügen“ oder „App installieren“.
 
 Starte die App danach immer über das Icon. Auf dem iPhone haben Safari und die installierte App getrennte Speicher.
@@ -88,7 +88,7 @@ HTML, CSS und JavaScript mit ES-Modulen. Kein Framework, keine Abhängigkeiten, 
 
 ## Loslegen
 
-Im Ordner `gym` einen Webserver starten:
+Im Ordner `PlateLore` einen Webserver starten:
 
 ```bash
 python -m http.server
@@ -117,7 +117,6 @@ Drei Regeln reichen zum Verstehen:
 3. **Fremder Text läuft durch `escapeHtml()`.** Das gilt für alles, was Nutzer eingeben oder per Backup einspielen.
 
 ```
-gym/
 ├── index.html          Grundgerüst
 ├── manifest.json       Name, Farben und Icons der installierten App
 ├── sw.js               Service Worker, Offline-Betrieb
