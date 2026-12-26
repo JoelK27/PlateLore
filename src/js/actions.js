@@ -1,12 +1,14 @@
 /* Was passiert bei data-act="…" */
 import { EQ, MUS } from '../../data/exercises.js';
+import { copyBackup, openRestore, postponeBackup, restoreBackup, saveBackupFile } from './backup.js';
 import { toast } from './components/toast.js';
 import { keepScreenOn, unlockAudio } from './device.js';
 import { exerciseInfo } from './exercises.js';
 import { createPlan, createPlanExercise, dayOf } from './plan.js';
 import { closeSheet, openSheet, render, renderKeepScroll } from './render.js';
-import { normalizeState, save, setState, state, ui } from './state.js';
+import { save, state, ui } from './state.js';
 import { workingSets } from './stats.js';
+import { groupOf, isLinked, moveUp, snapshot, tidyGroups, toggleLink } from './supersets.js';
 import { $, escapeHtml, now, uid } from './utils.js';
 import { openExercise, openPicker, refreshLibrary } from './views/library.js';
 import { openDay } from './views/plan.js';
@@ -191,6 +193,7 @@ export const actions = {
         state.run.ex[i] = createRunExercise({
           ...createPlanExercise(n, state.plan.goal || 'hyp'),
           sets: e.sets,
+          ...(e.g ? { g: e.g } : {}),
         });
       },
       exerciseInfo(e.name).pat,
@@ -203,9 +206,14 @@ export const actions = {
       if (!e) return { t: '', h: '' };
       const q = (a, t) =>
         `<li><button data-act="${a}" data-i="${i}" data-n="${escapeHtml(e.name)}"><b>${t}</b></button></li>`;
+      const R = state.run,
+        nx = R.ex[i + 1],
+        linkItem =
+          (nx && !isLinked(R.ex, i) ? q('mlink', `Supersatz mit ${escapeHtml(nx.name)}`) : '') +
+          (groupOf(R.ex, i).length > 1 ? q('munlink', 'Supersatz auflösen') : '');
       return {
         t: 'Übung',
-        h: `<h1>${escapeHtml(e.name)}</h1><ul class="list">${exerciseInfo(e.name).k === 'w' ? q('warm', 'Aufwärmsätze berechnen') : ''}${q('detail', 'Verlauf und Notiz')}${q('mswap', 'Übung tauschen')}${i ? q('mup', 'Nach oben schieben') : ''}${q('mrm', 'Aus diesem Training entfernen')}</ul>`,
+        h: `<h1>${escapeHtml(e.name)}</h1><ul class="list">${exerciseInfo(e.name).k === 'w' ? q('warm', 'Aufwärmsätze berechnen') : ''}${q('detail', 'Verlauf und Notiz')}${q('mswap', 'Übung tauschen')}${linkItem}${i ? q('mup', groupOf(R.ex, i).length > 1 && groupOf(R.ex, i)[0] === i ? 'Supersatz nach oben schieben' : 'Nach oben schieben') : ''}${q('mrm', 'Aus diesem Training entfernen')}</ul>`,
       };
     });
   },
@@ -216,22 +224,38 @@ export const actions = {
   mup(b) {
     const R = state.run,
       i = +b.dataset.i;
-    [R.ex[i - 1], R.ex[i]] = [R.ex[i], R.ex[i - 1]];
-    if (R.cur === i) R.cur = i - 1;
-    else if (R.cur === i - 1) R.cur = i;
+    const cur = R.ex[R.cur];
+    moveUp(R.ex, i);
+    R.cur = R.ex.indexOf(cur);
     save();
     closeSheet();
+  },
+  mlink(b) {
+    toggleLink(state.run.ex, +b.dataset.i);
+    save();
+    closeSheet();
+    toast('Supersatz verbunden');
+  },
+  munlink(b) {
+    const L = state.run.ex,
+      undo = snapshot(L);
+    groupOf(L, +b.dataset.i).forEach((n) => delete L[n].g);
+    save();
+    closeSheet();
+    toast('Supersatz aufgelöst', undo);
   },
   mrm(b) {
     const R = state.run,
       i = +b.dataset.i,
       oc = R.cur,
+      undo = snapshot(R.ex),
       e = R.ex.splice(i, 1)[0];
+    tidyGroups(R.ex);
     if (R.cur > i || R.cur >= R.ex.length) R.cur = Math.max(0, R.cur - 1);
     save();
     closeSheet();
     toast(e.name + ' entfernt', () => {
-      R.ex.splice(i, 0, e);
+      undo();
       R.cur = oc;
     });
   },
@@ -364,13 +388,13 @@ export const actions = {
       id: l.day,
       name: l.name,
       c: l.c,
-      ex: l.ex.map(
-        (e) =>
-          (d && d.ex.find((x) => x.name === e.name)) || {
-            ...createPlanExercise(e.name, state.plan.goal || 'hyp'),
-            sets: Math.max(1, workingSets(e).length),
-          },
-      ),
+      ex: l.ex.map((e) => ({
+        ...((d && d.ex.find((x) => x.name === e.name)) || {
+          ...createPlanExercise(e.name, state.plan.goal || 'hyp'),
+          sets: Math.max(1, workingSets(e).length),
+        }),
+        g: e.g,
+      })),
     });
   },
   editday(b) {
@@ -395,20 +419,24 @@ export const actions = {
     save();
     render();
   },
+  elink(b) {
+    toggleLink(dayOf(b.dataset.id).ex, +b.dataset.i);
+    save();
+    render();
+  },
   eup(b) {
-    const L = dayOf(b.dataset.id).ex,
-      i = +b.dataset.i;
-    [L[i - 1], L[i]] = [L[i], L[i - 1]];
+    moveUp(dayOf(b.dataset.id).ex, +b.dataset.i);
     save();
     render();
   },
   erm(b) {
     const L = dayOf(b.dataset.id).ex,
-      i = +b.dataset.i,
-      e = L.splice(i, 1)[0];
+      undo = snapshot(L),
+      e = L.splice(+b.dataset.i, 1)[0];
+    tidyGroups(L);
     save();
     render();
-    toast(e.name + ' entfernt', () => L.splice(i, 0, e));
+    toast(e.name + ' entfernt', undo);
   },
   eswap(b) {
     const L = dayOf(b.dataset.id).ex,
@@ -416,7 +444,11 @@ export const actions = {
     openPicker(
       'Übung tauschen',
       (n) => {
-        L[i] = { ...createPlanExercise(n, state.plan.goal || 'hyp'), sets: L[i].sets };
+        L[i] = {
+          ...createPlanExercise(n, state.plan.goal || 'hyp'),
+          sets: L[i].sets,
+          ...(L[i].g ? { g: L[i].g } : {}),
+        };
       },
       exerciseInfo(L[i].name).pat,
     );
@@ -465,42 +497,20 @@ export const actions = {
     toast('Voriger Plan ist wieder aktiv');
   },
   exp() {
-    const t = JSON.stringify({ ...state, run: null });
-    const show = () =>
-      openSheet(() => ({
-        t: 'Backup',
-        h: `<h1>Backup</h1><p>Kopieren ging nicht automatisch. Markiere den Text und kopiere ihn.</p><textarea class="fi" readonly style="margin-top:12px;min-height:50vh">${escapeHtml(t)}</textarea>`,
-      }));
-    try {
-      navigator.clipboard.writeText(t).then(() => toast('Backup kopiert'), show);
-    } catch (e) {
-      show();
-    }
+    saveBackupFile();
+  },
+  expcopy() {
+    copyBackup();
+  },
+  explater() {
+    postponeBackup();
+    renderKeepScroll();
   },
   imp() {
-    openSheet(() => ({
-      t: 'Backup',
-      h: `<h1>Backup einspielen</h1><p>Ersetzt Plan und Verlauf auf diesem Gerät.</p><textarea class="fi" id="ib" style="margin:12px 0;min-height:40vh" aria-label="Backup-Text" placeholder="Backup-Text hier einfügen"></textarea><button class="btn" data-act="doimp">Einspielen</button>`,
-    }));
+    openRestore();
   },
   doimp() {
-    let n;
-    try {
-      const d = JSON.parse($('ib').value);
-      if (!d.plan || !Array.isArray(d.logs) || !d.logs.every((l) => l.t && Array.isArray(l.ex))) throw 0;
-      n = normalizeState(d);
-    } catch (e) {
-      toast('Das ist kein gültiges Backup');
-      return;
-    }
-    const o = state;
-    setState(n);
-    ui.planDraft = null;
-    save();
-    closeSheet();
-    toast('Backup eingespielt', () => {
-      setState(o);
-    });
+    restoreBackup($('ib').value);
   },
 };
 

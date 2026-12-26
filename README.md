@@ -22,9 +22,11 @@
 - **Vorschläge statt Rätselraten:** Die App kennt deine letzten Werte und sagt dir, wann das Gewicht steigen kann.
 - **Fertiger Plan:** Push/Pull/Beine für 4 bis 6 Trainings pro Woche. Alternativ Ober/Unter oder Ganzkörper, jeweils für Muskelaufbau, Kraft oder allgemeine Fitness.
 - **Schnell im Studio:** große Tasten, automatischer Pausen-Timer und ein Vollbild, in dem ein Tipp irgendwo den Satz abhakt.
+- **Supersätze:** Übungen verbinden und im Wechsel trainieren. Die Pause kommt erst nach der Runde.
 - **Gerät besetzt?** Übung gegen eine direkte Alternative tauschen oder einfach eine andere vorziehen.
 - **442 Übungen** mit Suche und Filtern nach Muskelgruppe und Gerät. Eigene Übungen lassen sich ergänzen.
 - **Scheiben-Anzeige:** Bei Langhantelübungen siehst du, was auf jede Seite gehört.
+- **Backup als Datei**, mit Erinnerung nach zehn Trainings ohne Sicherung.
 - **Fortschritt:** Kalender, Kurven, Bestleistungen, Sätze pro Muskel und geschätztes Maximalgewicht (1RM).
 
 ## Installieren
@@ -48,6 +50,13 @@ Starte die App danach immer über das Icon. Auf dem iPhone haben Safari und die 
 
 **Gut zu wissen:** Ein Tipp auf die Satznummer macht daraus einen Aufwärm- oder Dropsatz. Über `…` neben der Übung berechnet die App passende Aufwärmsätze.
 
+## Supersätze
+
+- **Dauerhaft:** Unter *Plan* einen Tag öffnen und zwischen zwei Übungen auf *Als Supersatz verbinden* tippen. Auch drei oder mehr Übungen hintereinander sind möglich.
+- **Nur heute:** Im Training über `…` neben der Übung.
+
+Nach jedem Satz springt die App ohne Pause zur nächsten Übung. Ist die Runde komplett, startet die längste Pause der beteiligten Übungen. Aufwärmsätze kommen zuerst.
+
 ## Wie die App das Gewicht steigert
 
 Beispiel mit 3 Sätzen, 6–10 Wiederholungen und 60 kg:
@@ -69,7 +78,7 @@ Bei assistierten Klimmzügen und Dips ist es umgekehrt: Fortschritt heißt wenig
 Nur im Speicher der App auf deinem Gerät. Die App hat keinen eigenen Server, kein Konto und kein Tracking. Ausgeliefert wird sie über GitHub Pages.
 
 **Wie übertrage ich alles auf ein neues Handy?**
-*Plan → Backup kopieren*, den Text zum Beispiel in deine Notizen einfügen und am neuen Handy über *Backup einspielen* laden. Mach das auch ab und zu zur Sicherheit: Wer die Website-Daten löscht, verliert den Verlauf.
+Unter *Plan → Backup-Datei sichern* eine Datei speichern, auf dem iPhone zum Beispiel mit „In Dateien sichern“. Am neuen Handy über *Einspielen* auswählen. Mach das auch ab und zu zur Sicherheit: Wer die Website-Daten löscht oder die App vom Home-Bildschirm entfernt, kann den Verlauf verlieren.
 
 **Warum höre ich keinen Ton am Ende der Pause?**
 Der Ton kommt nur, solange die App offen und der Bildschirm an ist. Prüfe außerdem Lautstärke und Stummschaltung.
@@ -133,6 +142,8 @@ Drei Regeln reichen zum Verstehen:
         ├── state.js        Laden, Speichern, Übernahme alter Daten
         ├── stats.js        Auswertung, Gewichtsvorschläge
         ├── plan.js         Pläne erzeugen und abfragen
+        ├── supersets.js    Verbinden, Verschieben, Reihenfolge der Sätze
+        ├── backup.js       Datei, Text, Einspielen, Erinnerung
         ├── exercises.js    Zugriff auf die Übungen
         ├── device.js       Ton, Vibration, Bildschirm anlassen
         ├── utils.js        Kleine Helfer
@@ -152,7 +163,8 @@ Alles liegt als JSON im `localStorage` unter `gym.v1`. Die Feldnamen sind kurz, 
     days: [{
       id, name: 'Push A', c: 'push',           // c = Farbe: push, pull, legs, full
       ex: [{ id, name, sets: 3, lo: 6, hi: 10, // Wiederholungen von/bis
-             rest: 120, step: 2.5 }]           // Pause in s, Steigerung in kg
+             rest: 120, step: 2.5,             // Pause in s, Steigerung in kg
+             g }]                              // gleiche Gruppe bei Nachbarn = Supersatz
     }]
   },
   logs: [{                       // neuestes Training zuerst
@@ -164,6 +176,7 @@ Alles liegt als JSON im `localStorage` unter `gym.v1`. Die Feldnamen sind kurz, 
   custom: [],                    // eigene Übungen
   notes: {},                     // Notizen, Schlüssel ist der Übungsname
   set: { snd, vib, wl, bar },    // Ton, Vibration, Bildschirm an, Stangengewicht
+  backup: { t, later },          // letztes Backup, Erinnerung verschoben bis
   old: null                      // voriger Plan
 }
 ```
@@ -223,13 +236,14 @@ Automatische Tests liegen dem Repo nicht bei. Vor jeder Veröffentlichung kurz d
 
 - [ ] Training starten, Satz abhaken, Pause ablaufen lassen, Seite neu laden: Der Stand bleibt erhalten.
 - [ ] Training beenden: Es erscheint unter *Fortschritt*, und beim nächsten Mal stimmt der Vorschlag.
-- [ ] Backup kopieren und wieder einspielen.
+- [ ] Supersatz verbinden und eine Runde trainieren: Pause erst nach der letzten Übung.
+- [ ] Backup-Datei sichern und wieder einspielen.
 - [ ] Netzwerk ausschalten und neu laden: Die App startet.
 - [ ] Hell und dunkel sowie eine Breite von 320 px ansehen.
 
 ## Veröffentlichen
 
-1. In `sw.js` die `VERSION` erhöhen, z. B. `gym-v3` → `gym-v4`. Sonst behalten installierte Apps die alte Fassung.
+1. In `sw.js` die `VERSION` erhöhen, z. B. `plate-lore-v5` → `plate-lore-v6`. Sonst behalten installierte Apps die alte Fassung.
 2. Neue Dateien der App in die Liste `CORE` eintragen, gelöschte entfernen. **Eine Datei, die es nicht gibt, lässt das ganze Update scheitern.** `README.md` und `docs/` gehören nicht hinein.
 3. Pushen. GitHub Pages veröffentlicht automatisch.
 4. App öffnen, schließen und erneut öffnen: Die neue Version ist aktiv.
@@ -240,7 +254,6 @@ Fehler und Ideen gern als Issue melden, am besten mit Gerät, Browser und den Sc
 
 **Ideen für später**
 - Export als CSV
-- Supersätze
 - Automatische Tests für `stats.js`
 - Englische Oberfläche
 

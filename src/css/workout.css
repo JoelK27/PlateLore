@@ -324,3 +324,27 @@ nav [aria-current='page'] svg {
   letter-spacing: -0.05em;
   line-height: 0.9;
 }
+
+/* Supersätze: ein durchgehender Balken links hält die Übungen zusammen */
+.ss {
+  border-left: 6px solid var(--f);
+  padding-left: 12px;
+}
+.ss.first {
+  border-top-left-radius: 8px;
+}
+.ss.last {
+  border-bottom-left-radius: 8px;
+}
+.ssl {
+  padding-top: 12px;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--t);
+}
+.ssl span {
+  display: block;
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--mute);
+}

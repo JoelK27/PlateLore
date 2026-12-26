@@ -1,5 +1,6 @@
 /* Einstieg: Ereignisse verbinden, Zustand laden, App starten */
 import { actions, setRowValue } from './actions.js';
+import { restoreBackup } from './backup.js';
 import { drawChart } from './components/chart.js';
 import { plates } from './components/plates.js';
 import { runUndo, toast } from './components/toast.js';
@@ -43,6 +44,10 @@ document.addEventListener('focusin', (ev) => {
 document.addEventListener('change', (ev) => {
   const t = ev.target,
     d = t.dataset;
+  if (t.id === 'bf') {
+    if (t.files[0]) t.files[0].text().then(restoreBackup, () => toast('Datei konnte nicht gelesen werden'));
+    return;
+  }
   if (d.set) {
     if (d.set === 'bar') {
       const v = parseNumber(t.value);

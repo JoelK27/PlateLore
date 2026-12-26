@@ -8,6 +8,7 @@ export const ICON_PATHS = {
   up: 'M12 19V5M6 11l6-6 6 6',
   swap: 'M4 8h15l-4-4M20 16H5l4 4',
   full: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',
+  link: 'M9 15l6-6M11 6.5l1.6-1.6a4.2 4.2 0 0 1 6 6L17 12.5M13 17.5l-1.6 1.6a4.2 4.2 0 0 1-6-6L7 11.5',
   nx: 'M9 5l7 7-7 7',
 };
 

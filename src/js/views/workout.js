@@ -19,6 +19,7 @@ import {
   suggest,
   workingSets,
 } from '../stats.js';
+import { groupOf, groupRest, groupRound, nextInGroup, tidyGroups } from '../supersets.js';
 import { $, escapeHtml, formatDate, formatNumber, formatTime, now, uid } from '../utils.js';
 
 export function createRunExercise(e) {
@@ -40,7 +41,7 @@ export function startWorkout(d) {
     cur: 0,
     end: 0,
     rest: 0,
-    ex: d.ex.map(createRunExercise),
+    ex: tidyGroups(d.ex.map(createRunExercise)),
   };
   ui.runOpen = true;
   ui.pickedDay = null;
@@ -73,10 +74,12 @@ export function workoutExercise(e, i) {
     k = x.k,
     on = i === R.cur,
     dn = e.rows.filter((r) => r.ok).length,
-    a = on ? activeSetIndex() : -1;
+    a = on ? activeSetIndex() : -1,
+    G = groupOf(R.ex, i),
+    ss = G.length > 1;
   const head = `<div class="sp"><button class="nm" data-act="${on ? 'detail' : 'cur'}" data-i="${i}" data-n="${escapeHtml(e.name)}"><b>${escapeHtml(e.name)}</b><span class="mute s">${
     on
-      ? `${EQ[x.e]} · ${e.lo}–${e.hi} ${UNIT_LABELS[k][1]} · ${e.rest} s Pause`
+      ? `${EQ[x.e]} · ${e.lo}–${e.hi} ${UNIT_LABELS[k][1]}${ss ? '' : ` · ${e.rest} s Pause`}`
       : isFinished(e)
         ? e.rows
             .filter((r) => r.k !== 'W')
@@ -84,11 +87,17 @@ export function workoutExercise(e, i) {
             .join(', ')
         : `${dn} von ${formatSetCount(e.rows.length)}`
   }</span></button>${on ? iconButton('swap', 'swap', 'Übung tauschen', `data-i="${i}"`) : ''}${iconButton('more', 'menu', 'Mehr zu dieser Übung', `data-i="${i}"`)}</div>`;
-  if (!on) return `<article class="ex ${isFinished(e) ? 'ok' : ''}">${head}</article>`;
+  const round = ss && groupRound(R.ex, G),
+    label =
+      ss && i === G[0]
+        ? `<p class="ssl">Supersatz, Runde ${round[0]} von ${round[1]}<span>${groupRest(R.ex, G)} s Pause nach jeder Runde</span></p>`
+        : '',
+    cls = ss ? ` ss${i === G[0] ? ' first' : ''}${i === G[G.length - 1] ? ' last' : ''}` : '';
+  if (!on) return `<article class="ex${isFinished(e) ? ' ok' : ''}${cls}">${label}${head}</article>`;
   const h = exerciseHistory(e.name)[0],
     pw = h ? h.sets : [];
   let wi = -1;
-  return `<article class="ex on" id="cur">${head}${state.notes[e.name] ? `<p class="nt">${escapeHtml(state.notes[e.name])}</p>` : ''}<p class="hint">${escapeHtml(e.note)}</p>
+  return `<article class="ex on${cls}" id="cur">${label}${head}${state.notes[e.name] ? `<p class="nt">${escapeHtml(state.notes[e.name])}</p>` : ''}<p class="hint">${escapeHtml(e.note)}</p>
   <div class="st h"><span>Satz</span><span>Letztes Mal</span><span>${UNIT_LABELS[k][0]}</span><span>${UNIT_LABELS[k][1]}</span><span></span></div>
   ${e.rows
     .map((r, j) => {
@@ -139,7 +148,7 @@ export function renderFullscreen() {
   o.dataset.c = R.c;
   const r = a >= 0 && e.rows[a],
     k = e && exerciseInfo(e.name).k;
-  o.innerHTML = `<div class="sp"><b>${escapeHtml(R.name)}</b>${iconButton('x', 'unfocus', 'Vollbild schließen')}</div><button class="tap" data-act="ftap">${R.end ? `<b>Pause</b><span class="x n" id="fclk"></span><span>Tippen, um die Pause zu beenden<br>Danach: ${a >= 0 ? escapeHtml(e.name) : 'Training abschließen'}</span>` : r ? `<b>${escapeHtml(e.name)}</b><span class="x n" style="${formatSet(r, k).length > 7 ? 'font-size:clamp(50px,16vw,130px)' : ''}">${r.w == null ? '–' : formatSet(r, k)}</span><span>${r.k === 'W' ? 'Aufwärmsatz' : 'Satz ' + e.rows.slice(0, a + 1).filter((q) => q.k !== 'W').length + ' von ' + e.rows.filter((q) => q.k !== 'W').length}<br>Irgendwo tippen, wenn der Satz fertig ist</span>` : '<b>Alles geschafft</b><span>Tippen, um das Training abzuschließen</span>'}</button><div class="row" style="justify-content:center">${
+  o.innerHTML = `<div class="sp"><b>${escapeHtml(R.name)}</b>${iconButton('x', 'unfocus', 'Vollbild schließen')}</div><button class="tap" data-act="ftap">${R.end ? `<b>Pause</b><span class="x n" id="fclk"></span><span>Tippen, um die Pause zu beenden<br>Danach: ${a >= 0 ? escapeHtml(e.name) : 'Training abschließen'}</span>` : r ? `${groupOf(R.ex, R.cur).length > 1 ? '<span>Supersatz</span>' : ''}<b>${escapeHtml(e.name)}</b><span class="x n" style="${formatSet(r, k).length > 7 ? 'font-size:clamp(50px,16vw,130px)' : ''}">${r.w == null ? '–' : formatSet(r, k)}</span><span>${r.k === 'W' ? 'Aufwärmsatz' : 'Satz ' + e.rows.slice(0, a + 1).filter((q) => q.k !== 'W').length + ' von ' + e.rows.filter((q) => q.k !== 'W').length}<br>Irgendwo tippen, wenn der Satz fertig ist</span>` : '<b>Alles geschafft</b><span>Tippen, um das Training abzuschließen</span>'}</button><div class="row" style="justify-content:center">${
     r && !R.end
       ? [
           ['r', -1],
@@ -201,26 +210,29 @@ export function toggleSet(j) {
     return;
   }
   r.ok = true;
-  let moved = false;
-  if (isFinished(e)) {
+  const from = R.cur,
+    inGroup = groupOf(R.ex, R.cur).length > 1,
+    next = inGroup && nextInGroup(R.ex, R.cur, r);
+  if (next) R.cur = next.i;
+  else if (isFinished(e)) {
     const n = R.ex.length;
     for (let s = 1; s < n; s++) {
       const i = (R.cur + s) % n;
       if (!isFinished(R.ex[i])) {
         R.cur = i;
-        moved = true;
         break;
       }
     }
   }
   const left = R.ex.some((x) => !isFinished(x));
-  if (left && e.rest > 0) {
-    R.rest = r.k === 'W' ? Math.min(60, e.rest) : e.rest;
+  const rest = inGroup ? groupRest(R.ex, groupOf(R.ex, from)) : e.rest;
+  if (left && rest > 0 && (!next || next.rest)) {
+    R.rest = r.k === 'W' ? Math.min(60, rest) : rest;
     R.end = now() + R.rest * 1e3;
   } else R.end = 0;
   save();
   render();
-  if (moved) {
+  if (R.cur !== from) {
     const c = $('cur');
     if (c) scrollTo({ top: c.offsetTop - 90 });
   }
@@ -232,6 +244,7 @@ export function finishWorkout() {
   const ex = R.ex
     .map((e) => ({
       name: e.name,
+      ...(e.g ? { g: e.g } : {}),
       sets: e.rows.filter((r) => r.ok).map(({ w, r, k }) => (k ? { w, r, k } : { w, r })),
     }))
     .filter((e) => e.sets.length);

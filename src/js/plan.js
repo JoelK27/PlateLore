@@ -2,6 +2,7 @@
 import { GOALS, PLAN_DAYS, PLAN_TEMPLATES, WEIGHT_STEPS } from '../../data/plans.js';
 import { exerciseInfo } from './exercises.js';
 import { state } from './state.js';
+import { estimateSeconds } from './supersets.js';
 import { uid } from './utils.js';
 
 export function createPlanExercise(name, goal) {
@@ -25,12 +26,7 @@ export const createPlan = (tpl, goal, freq) => ({
   })),
 });
 
-export const estimateMinutes = (d) =>
-  Math.round(
-    d.ex.reduce((a, e) => a + (exerciseInfo(e.name).k === 'c' ? e.lo * 60 : e.sets * (45 + e.rest)), 0) /
-      60 /
-      5,
-  ) * 5;
+export const estimateMinutes = (d) => Math.round(estimateSeconds(d.ex) / 60 / 5) * 5;
 
 export const nextDay = () => {
   const P = state.plan.days,

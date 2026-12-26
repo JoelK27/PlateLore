@@ -40,6 +40,7 @@ export function normalizeState(d) {
     run: d.run || null,
     custom: Array.isArray(d.custom) ? d.custom : [],
     notes: d.notes || {},
+    backup: d.backup && d.backup.t >= 0 ? d.backup : { t: 0 },
     set: { snd: true, vib: true, wl: true, bar: 20, ...(d.set || {}) },
   };
   if (d.v !== 2) {

@@ -1,9 +1,11 @@
 import { UNIT_LABELS } from '../../../data/equipment.js';
+import { backupDue, logsSinceBackup } from '../backup.js';
 import { bodyMap, muscleHeat } from '../components/body-map.js';
 import { exerciseInfo } from '../exercises.js';
 import { dayOf, estimateMinutes, nextDay } from '../plan.js';
 import { state, ui } from '../state.js';
 import { formatSetCount, startOfWeek, suggest } from '../stats.js';
+import { groupOf } from '../supersets.js';
 import { escapeHtml, formatNumber, now } from '../utils.js';
 
 export function startView() {
@@ -26,13 +28,14 @@ export function startView() {
      .join('')}</div>
    <div class="hero"><div><h1>${escapeHtml(d.name)}</h1><p>${d.ex.length} Übungen<br>${formatSetCount(d.ex.reduce((a, e) => a + e.sets, 0))}<br>ca. ${estimateMinutes(d)} Min.</p></div>${bodyMap(muscleHeat(d.ex.map((e) => e.name)), 'Trainierte Muskeln')}</div>
    <button class="btn" data-act="go" data-id="${d.id}">${state.run ? 'Laufendes Training fortsetzen' : 'Training starten'}</button></div></div>
-  <section class="v" style="padding-top:18px"><div class="w">
+  <section class="v" style="padding-top:18px"><div class="w">${backupDue() && !state.run ? `<div class="rem"><b>Zeit für ein Backup</b><p>${logsSinceBackup()} Trainings sind nur auf diesem Handy gespeichert.</p><div class="row"><button class="btn" data-act="exp">Jetzt sichern</button><button class="btn l" data-act="explater">Später</button></div></div>` : ''}
    <div class="bar" role="group" aria-label="Trainingstag wählen">${state.plan.days.map((x) => `<button data-c="${x.c}" data-act="pick" data-id="${x.id}" aria-pressed="${x === d}">${escapeHtml(x.name)}</button>`).join('')}</div>
-   <ul class="list" style="margin-top:10px">${d.ex
-     .map((e) => {
-       const g = suggest(e),
+   <ul class="list" data-c="${d.c}" style="margin-top:10px">${d.ex
+     .map((e, i) => {
+       const ss = groupOf(d.ex, i),
+         g = suggest(e),
          k = exerciseInfo(e.name).k;
-       return `<li><button data-act="detail" data-n="${escapeHtml(e.name)}"><span><b>${escapeHtml(e.name)}</b><span class="mute s">${e.sets} × ${e.lo}–${e.hi} ${UNIT_LABELS[k][1]}</span></span><span class="e n">${g.w ? (k === 'a' ? '−' : k === 'b' || k === 't' ? '+' : '') + formatNumber(g.w) + (k === 'c' ? ' km' : ' kg') : ''}</span></button></li>`;
+       return `<li class="${ss.length > 1 ? 'ss' + (i === ss[0] ? ' first' : '') + (i === ss[ss.length - 1] ? ' last' : '') : ''}"><button data-act="detail" data-n="${escapeHtml(e.name)}"><span><b>${escapeHtml(e.name)}</b><span class="mute s">${ss.length > 1 ? 'Supersatz · ' : ''}${e.sets} × ${e.lo}–${e.hi} ${UNIT_LABELS[k][1]}</span></span><span class="e n">${g.w ? (k === 'a' ? '−' : k === 'b' || k === 't' ? '+' : '') + formatNumber(g.w) + (k === 'c' ? ' km' : ' kg') : ''}</span></button></li>`;
      })
      .join('')}</ul>
    <div class="row" style="margin-top:18px"><button class="btn l" data-act="editday" data-id="${d.id}">Tag bearbeiten</button><button class="btn l" data-act="empty">Freies Training</button></div>

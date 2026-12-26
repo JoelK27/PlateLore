@@ -223,3 +223,45 @@ textarea.fi {
   text-decoration: underline;
   font-weight: 700;
 }
+
+/* Tag bearbeiten: Übungen und Verbindung dazwischen */
+.pe {
+  padding-top: 4px;
+}
+.lk {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 46px;
+  border-bottom: 1px solid var(--line);
+  color: var(--mute);
+  font-size: 14px;
+  font-weight: 600;
+}
+.lk.ss {
+  color: var(--t);
+}
+.lk svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+/* Backup-Erinnerung */
+.rem {
+  margin-bottom: 18px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--soft);
+}
+.rem b {
+  font-size: 18px;
+}
+.rem .row {
+  margin-top: 12px;
+}
+.rem .btn.l {
+  background: var(--card);
+}
