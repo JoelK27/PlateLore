@@ -1,6 +1,6 @@
 {
-  "name": "Gym-Logbuch",
-  "short_name": "Gym",
+  "name": "PlateLore",
+  "short_name": "PlateLore",
   "description": "Trainingsplan, automatische Steigerung und Satzzähler mit Pausen-Timer.",
   "lang": "de",
   "start_url": "./",

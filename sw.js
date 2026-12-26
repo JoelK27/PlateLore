@@ -1,5 +1,5 @@
-// Gym-Logbuch: Offline-Cache. Bei jeder neuen Version VERSION erhöhen.
-const VERSION = 'gym-v3';
+// PlateLore: Offline-Cache. Bei jeder neuen Version VERSION erhöhen.
+const VERSION = 'plate-lore-v4';
 // Neue Dateien hier eintragen, sonst fehlen sie offline.
 const CORE = [
   './',
