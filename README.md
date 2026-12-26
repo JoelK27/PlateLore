@@ -23,6 +23,7 @@
 - **Fertiger Plan:** Push/Pull/Beine für 4 bis 6 Trainings pro Woche. Alternativ Ober/Unter oder Ganzkörper, jeweils für Muskelaufbau, Kraft oder allgemeine Fitness.
 - **Schnell im Studio:** große Tasten, automatischer Pausen-Timer und ein Vollbild, in dem ein Tipp irgendwo den Satz abhakt.
 - **Supersätze:** Übungen verbinden und im Wechsel trainieren. Die Pause kommt erst nach der Runde.
+- **Wenig Zeit?** Die Kurzversion kürzt das Training auf 20, 30, 45 oder 60 Minuten.
 - **Gerät besetzt?** Übung gegen eine direkte Alternative tauschen oder einfach eine andere vorziehen.
 - **442 Übungen** mit Suche und Filtern nach Muskelgruppe und Gerät. Eigene Übungen lassen sich ergänzen.
 - **Scheiben-Anzeige:** Bei Langhantelübungen siehst du, was auf jede Seite gehört.
@@ -56,6 +57,12 @@ Starte die App danach immer über das Icon. Auf dem iPhone haben Safari und die 
 - **Nur heute:** Im Training über `…` neben der Übung.
 
 Nach jedem Satz springt die App ohne Pause zur nächsten Übung. Ist die Runde komplett, startet die längste Pause der beteiligten Übungen. Aufwärmsätze kommen zuerst.
+
+## Kurzversion
+
+Auf der Startseite *Wenig Zeit? Kurzversion* antippen und die Zeit wählen. Du siehst vorher, was bleibt und was wegfällt. Angeboten werden nur Zeiten, die kürzer sind als der ganze Tag.
+
+Die App wählt zuerst Übungen, die einen noch nicht trainierten Hauptmuskel abdecken, dann Grundübungen und danach die Reihenfolge im Plan. Reicht die Zeit nicht für alle Sätze, bleiben mindestens zwei pro Übung. Dein Plan ändert sich nicht, und die Reihenfolge der Trainingstage läuft normal weiter.
 
 ## Wie die App das Gewicht steigert
 
@@ -143,6 +150,7 @@ Drei Regeln reichen zum Verstehen:
         ├── stats.js        Auswertung, Gewichtsvorschläge
         ├── plan.js         Pläne erzeugen und abfragen
         ├── supersets.js    Verbinden, Verschieben, Reihenfolge der Sätze
+        ├── short-workout.js  Kurzversion: Übungen und Sätze auswählen
         ├── backup.js       Datei, Text, Einspielen, Erinnerung
         ├── exercises.js    Zugriff auf die Übungen
         ├── device.js       Ton, Vibration, Bildschirm anlassen
@@ -237,13 +245,14 @@ Automatische Tests liegen dem Repo nicht bei. Vor jeder Veröffentlichung kurz d
 - [ ] Training starten, Satz abhaken, Pause ablaufen lassen, Seite neu laden: Der Stand bleibt erhalten.
 - [ ] Training beenden: Es erscheint unter *Fortschritt*, und beim nächsten Mal stimmt der Vorschlag.
 - [ ] Supersatz verbinden und eine Runde trainieren: Pause erst nach der letzten Übung.
+- [ ] Kurzversion starten: Übungen und Sätze entsprechen der Vorschau.
 - [ ] Backup-Datei sichern und wieder einspielen.
 - [ ] Netzwerk ausschalten und neu laden: Die App startet.
 - [ ] Hell und dunkel sowie eine Breite von 320 px ansehen.
 
 ## Veröffentlichen
 
-1. In `sw.js` die `VERSION` erhöhen, z. B. `plate-lore-v5` → `plate-lore-v6`. Sonst behalten installierte Apps die alte Fassung.
+1. In `sw.js` die `VERSION` erhöhen, z. B. `plate-lore-v6` → `plate-lore-v7`. Sonst behalten installierte Apps die alte Fassung.
 2. Neue Dateien der App in die Liste `CORE` eintragen, gelöschte entfernen. **Eine Datei, die es nicht gibt, lässt das ganze Update scheitern.** `README.md` und `docs/` gehören nicht hinein.
 3. Pushen. GitHub Pages veröffentlicht automatisch.
 4. App öffnen, schließen und erneut öffnen: Die neue Version ist aktiv.

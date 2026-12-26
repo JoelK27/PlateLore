@@ -137,3 +137,14 @@
   text-align: right;
   font-weight: 700;
 }
+.field .short {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 6px;
+  border-radius: 12px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

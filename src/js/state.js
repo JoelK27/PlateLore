@@ -101,4 +101,5 @@ export const ui = {
   libraryAction: 'detail',
   libraryPattern: '',
   planDraft: null,
+  shortMinutes: 30,
 };

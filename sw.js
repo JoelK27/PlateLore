@@ -1,5 +1,5 @@
 // PlateLore: Offline-Cache. Bei jeder neuen Version VERSION erhöhen.
-const VERSION = 'plate-lore-v5';
+const VERSION = 'plate-lore-v6';
 // Neue Dateien hier eintragen, sonst fehlen sie offline.
 const CORE = [
   './',
@@ -31,6 +31,7 @@ const CORE = [
   './src/js/main.js',
   './src/js/plan.js',
   './src/js/render.js',
+  './src/js/short-workout.js',
   './src/js/state.js',
   './src/js/stats.js',
   './src/js/utils.js',

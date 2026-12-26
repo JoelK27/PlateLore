@@ -7,12 +7,14 @@ import { exerciseInfo } from './exercises.js';
 import { createPlan, createPlanExercise, dayOf } from './plan.js';
 import { closeSheet, openSheet, render, renderKeepScroll } from './render.js';
 import { save, state, ui } from './state.js';
+import { shortenDay } from './short-workout.js';
 import { workingSets } from './stats.js';
 import { groupOf, isLinked, moveUp, snapshot, tidyGroups, toggleLink } from './supersets.js';
 import { $, escapeHtml, now, uid } from './utils.js';
 import { openExercise, openPicker, refreshLibrary } from './views/library.js';
 import { openDay } from './views/plan.js';
 import { openLog } from './views/progress.js';
+import { openShort } from './views/start.js';
 import {
   activeSetIndex,
   createRunExercise,
@@ -58,6 +60,18 @@ export const actions = {
       return;
     }
     startWorkout(dayOf(b.dataset.id));
+  },
+  short(b) {
+    openShort(b.dataset.id);
+  },
+  shortmin(b) {
+    ui.shortMinutes = +b.dataset.m;
+    render();
+  },
+  shortgo(b) {
+    const d = dayOf(b.dataset.id);
+    ui.sheets = [];
+    startWorkout({ ...d, name: d.name + ' kurz', ex: shortenDay(d, +b.dataset.m).ex });
   },
   empty() {
     if (state.run) {
