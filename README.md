@@ -1,4 +1,4 @@
-# Gym-Logbuch
+# PlateLore
 
 **Satz abhaken, Pause läuft, nächstes Gewicht steht fest.** Ein Trainings-Logbuch fürs Fitnessstudio, das ohne Konto auskommt, offline funktioniert und deine Daten auf deinem Gerät lässt.
 
