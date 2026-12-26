@@ -15,7 +15,7 @@ export function startView() {
     days = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
   const wn = new Set(wk.map((l) => new Date(l.t).toDateString()));
   return `<div class="field" data-c="${d.c}"><div class="w">
-   <div class="sp top"><span>Gym-Logbuch</span><span>${wk.length} von ${state.plan.freq} diese Woche</span></div>
+   <div class="sp top"><span>PlateLore</span><span>${wk.length} von ${state.plan.freq} diese Woche</span></div>
    <div class="week">${days
      .map((n, i) => {
        const x = new Date(m);
