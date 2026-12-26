@@ -1,0 +1,207 @@
+/* Idee: Hantelscheiben-Farben. Push rot, Pull blau, Beine gelb, Ganzkörper grün. Der Tag färbt den ganzen Kopf. */
+@font-face {
+  font-family: Archivo;
+  src: url(../fonts/archivo.woff2) format('woff2');
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f4f4f2, #0f1012);
+  --card: light-dark(#fff, #1a1b1f);
+  --ink: light-dark(#121315, #f1f0ec);
+  --mute: light-dark(#5c5e64, #a0a2a9);
+  --line: light-dark(#dcdcd8, #2d2e34);
+  --soft: light-dark(#e9e9e5, #26272c);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+[data-c] {
+  --f: #d3202b;
+  --on: #fff;
+  --t: light-dark(#c01c26, #ff6f74);
+}
+[data-c='pull'] {
+  --f: #1550c4;
+  --on: #fff;
+  --t: light-dark(#1550c4, #7ea6ff);
+}
+[data-c='legs'] {
+  --f: #f2be00;
+  --on: #16130a;
+  --t: light-dark(#7d6000, #f2be00);
+}
+[data-c='full'] {
+  --f: #14704a;
+  --on: #fff;
+  --t: light-dark(#14704a, #5cc797);
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  scroll-padding: 80px 0 180px;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.45 Archivo,
+    system-ui,
+    -apple-system,
+    sans-serif;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: inherit;
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+[hidden] {
+  display: none !important;
+}
+h1,
+h2,
+h3,
+.x {
+  font-stretch: 118%;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  margin: 0;
+  text-wrap: balance;
+}
+.n {
+  font-variant-numeric: tabular-nums;
+}
+.mute {
+  color: var(--mute);
+}
+.s {
+  font-size: 14px;
+}
+p {
+  margin: 0;
+}
+.w {
+  max-width: 720px;
+  margin: 0 auto;
+  padding-inline: max(16px, env(safe-area-inset-left));
+}
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 700;
+  text-align: center;
+}
+.btn.l {
+  background: var(--soft);
+  color: var(--ink);
+  font-weight: 600;
+  min-height: 46px;
+  padding: 0 16px;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sp {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-inline: -16px;
+  padding: 4px 16px;
+}
+.chips button,
+.seg button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--soft);
+  font-weight: 600;
+  font-size: 15px;
+}
+.chips [aria-pressed='true'],
+.seg [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ic {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  flex: none;
+}
+.ic svg,
+nav svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+section.v {
+  padding: 26px 0 calc(110px + env(safe-area-inset-bottom));
+}
+section.v > .w > h1 {
+  font-size: 36px;
+  margin-bottom: 16px;
+}
+h2 {
+  font-size: 22px;
+  margin: 32px 0 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
