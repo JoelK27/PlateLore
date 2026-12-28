@@ -10,7 +10,8 @@ import { dayOf } from './plan.js';
 import { closeSheet, render } from './render.js';
 import { loadState, save, state, ui } from './state.js';
 import { formatSet } from './stats.js';
-import { cleanTheme, storeThemeImage } from './theme.js';
+import { cleanTheme } from './theme.js';
+import { storeThemeImage } from './theme-image.js';
 import { $, formatNumber, parseNumber } from './utils.js';
 import { refreshLibrary } from './views/library.js';
 import { activeSetIndex, tick } from './views/workout.js';
@@ -52,12 +53,25 @@ document.addEventListener('change', (ev) => {
   if (t.id === 'tf') {
     if (t.files[0])
       storeThemeImage(t.files[0]).then(
-        () => {
-          state.theme = { ...cleanTheme(state.theme), scene: 'image' };
+        (ratio) => {
+          /* Startwerte: hohe Bilder bekommen mehr Platz, Gesichter sitzen meist oben */
+          state.theme = {
+            ...cleanTheme(state.theme),
+            scene: 'image',
+            x: 0.5,
+            y: ratio < 1.2 ? 0.35 : 0.5,
+            z: 1,
+            tall: ratio < 1.6,
+          };
           save();
           render();
         },
-        () => toast('Das Bild konnte nicht gespeichert werden'),
+        (e) =>
+          toast(
+            e.message === 'format'
+              ? 'Dieses Bildformat lässt sich hier nicht öffnen'
+              : 'Zu wenig Speicherplatz für das Bild',
+          ),
       );
     return;
   }

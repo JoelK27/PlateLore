@@ -50,11 +50,18 @@
 }
 
 /* Szene als Bildstreifen mit schräger Kante, wie ein Comic-Panel */
+.scene,
+.crop {
+  --sh: clamp(210px, 55vw, 330px);
+}
+.tall {
+  --sh: max(210px, min(82vw, 38svh, 520px));
+}
 .scene {
   position: relative;
   display: block;
   width: 100%;
-  height: calc(clamp(210px, 55vw, 330px) + env(safe-area-inset-top));
+  height: calc(var(--sh) + env(safe-area-inset-top));
   margin-top: calc(-14px - env(safe-area-inset-top));
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), 0 100%);
   overflow: hidden;
@@ -64,6 +71,76 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+/* Eigenes Bild: --ar Seitenverhältnis, --x/--y Lage, --z Zoom (0 = ganz, 1 = füllend, mehr = vergrößert) */
+.oi {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+}
+.oi .im {
+  --whole: min(100cqw, 100cqh * var(--ar));
+  --full: max(100cqw, 100cqh * var(--ar));
+  --w: calc((var(--whole) + (var(--full) - var(--whole)) * min(var(--z), 1)) * max(var(--z), 1));
+  position: absolute;
+  left: calc((100cqw - var(--w)) * var(--x));
+  top: calc((100cqh - var(--w) / var(--ar)) * var(--y));
+  width: var(--w);
+  height: calc(var(--w) / var(--ar));
+  max-width: none;
+  object-fit: fill;
+}
+/* Unscharfe Kopie füllt die Ränder, wenn das ganze Bild zu sehen ist */
+.oi .bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(18px) brightness(0.7);
+  transform: scale(1.2);
+  visibility: hidden;
+}
+.oi.whole .bg {
+  visibility: visible;
+}
+.crop {
+  height: var(--sh);
+  margin: 16px -16px 0;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 22px), 0 100%);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+/* Kopfzeile des Blatts deckt die randlose Vorschau beim Scrollen ganz ab */
+#sheet .sh {
+  box-shadow:
+    16px 0 0 var(--bg),
+    -16px 0 0 var(--bg);
+}
+.crop:active {
+  cursor: grabbing;
+}
+.crop:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: -3px;
+}
+.zm {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+}
+.zm input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  accent-color: var(--ink);
 }
 .field.has .top {
   margin-top: 10px;

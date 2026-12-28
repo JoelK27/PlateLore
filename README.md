@@ -24,7 +24,7 @@
 - **Schnell im Studio:** große Tasten, automatischer Pausen-Timer und ein Vollbild, in dem ein Tipp irgendwo den Satz abhakt.
 - **Supersätze:** Übungen verbinden und im Wechsel trainieren. Die Pause kommt erst nach der Runde.
 - **Wenig Zeit?** Die Kurzversion kürzt das Training auf 20, 30, 45 oder 60 Minuten.
-- **Designs:** zwölf gezeichnete Anime-Welten mit eigenen Heldenfiguren, vier Landschaften ohne Figur oder ein eigenes Design mit Farben, Schrift und Bild.
+- **Designs:** vier düstere Anime-Welten mit eigenen Heldenfiguren, vier Landschaften ohne Figur oder ein eigenes Design mit Farben, Schrift und Bild.
 - **Verwandlungen:** Deine Figur wird mit jedem Meilenstein sichtbar muskulöser, Landschaften werden lebendiger.
 - **Gerät besetzt?** Übung gegen eine direkte Alternative tauschen oder einfach eine andere vorziehen.
 - **442 Übungen** mit Suche und Filtern nach Muskelgruppe und Gerät. Eigene Übungen lassen sich ergänzen.
@@ -72,13 +72,13 @@ Die App wählt zuerst Übungen, die einen noch nicht trainierten Hauptmuskel abd
 
 ![Auswahl der Designs](docs/designs.png)
 
-- **Fertige Welten:** Aurasturm, Sturmsee, Mondpfad, Runenzirkel, Klingenwind, Neonmech, Laternengasse und Titanenarena sowie die düsteren Welten Blutmond, Aschethron, Frostgrab und Totenwache. Ohne Figur gibt es Glutberg, Sternenmeer, Tiefsee und Nebelschrein, dazu das Original „Hantelscheiben“. Welten, Figuren und Geschichten sind eigene Entwürfe.
-- **Heldenfigur:** Ein Tipp auf das Bild der Startseite zeigt die Figur, ihre Geschichte und ihre vier Formen. Neue Formen gibt es nach 10, 50 und 100 Trainings, frühere Trainings zählen mit. Mit jeder Form wächst die Muskelmasse. Je sechs Figuren sind weiblich und männlich. In den Welten ohne Figur verändert sich stattdessen die Landschaft, zum Beispiel bricht der Vulkan aus.
+- **Fertige Welten:** Die düsteren Welten Blutmond, Aschethron, Frostgrab und Totenwache haben eine Heldenfigur. Ohne Figur gibt es Glutberg, Sternenmeer, Tiefsee und Nebelschrein, dazu das Original „Hantelscheiben“. Welten, Figuren und Geschichten sind eigene Entwürfe.
+- **Heldenfigur:** Ein Tipp auf das Bild der Startseite zeigt die Figur, ihre Geschichte und ihre vier Formen. Neue Formen gibt es nach 10, 50 und 100 Trainings, frühere Trainings zählen mit. Mit jeder Form wächst die Muskelmasse. Zwei Figuren sind weiblich, zwei männlich. In den Welten ohne Figur verändert sich stattdessen die Landschaft, zum Beispiel bricht der Vulkan aus.
 
 ![Heldenfigur mit ihren Formen](docs/held.png)
 
 - **Eigenes Design:** Startet als Kopie des aktiven Designs. Einstellbar sind vier Tagesfarben, das Bild auf der Startseite, die Schrift der Überschriften und ein heller oder dunkler Hintergrund.
-- **Eigenes Bild:** Bleibt auf dem Gerät und ist nicht im Backup enthalten.
+- **Eigenes Bild:** Jedes Format passt, ob quadratisch, hoch oder quer. In der Vorschau verschiebst du das Bild mit dem Finger und vergrößerst es mit zwei Fingern oder dem Regler. „Ganzes Bild zeigen“ schneidet nichts seitlich oder oben weg, die Ränder füllt eine unscharfe Kopie. Die Höhe auf der Startseite ist wählbar. Das Bild bleibt auf dem Gerät und ist nicht im Backup enthalten.
 - **Comic-Ausruf beim Abhaken:** Lässt sich im selben Menü abschalten.
 
 ## Wie die App das Gewicht steigert
@@ -157,7 +157,7 @@ Drei Regeln reichen zum Verstehen:
 ├── docs/               Bilder für diese README
 ├── icons/
 └── src/
-    ├── css/            base, start, workout, pages
+    ├── css/            base, start, workout, pages, themes
     ├── fonts/
     └── js/
         ├── main.js         Einstieg, Ereignisse
@@ -168,13 +168,14 @@ Drei Regeln reichen zum Verstehen:
         ├── plan.js         Pläne erzeugen und abfragen
         ├── supersets.js    Verbinden, Verschieben, Reihenfolge der Sätze
         ├── short-workout.js  Kurzversion: Übungen und Sätze auswählen
-        ├── theme.js        Design anwenden, Farben prüfen, eigenes Bild
+        ├── theme.js        Design anwenden, Farben prüfen
+        ├── theme-image.js  eigenes Bild aufbereiten, speichern, anzeigen
         ├── backup.js       Datei, Text, Einspielen, Erinnerung
         ├── exercises.js    Zugriff auf die Übungen
         ├── device.js       Ton, Vibration, Bildschirm anlassen
         ├── utils.js        Kleine Helfer
         ├── components/     Muskelkarte, Kurve, Scheiben, Icons, Meldungen
-        └── views/          Start, Training, Übungen, Fortschritt, Plan
+        └── views/          Start, Training, Übungen, Fortschritt, Plan, Design, Figur, Bildausschnitt
 ```
 
 ## Datenmodell
@@ -203,7 +204,7 @@ Alles liegt als JSON im `localStorage` unter `gym.v1`. Die Feldnamen sind kurz, 
   notes: {},                     // Notizen, Schlüssel ist der Übungsname
   set: { snd, vib, wl, bar,      // Ton, Vibration, Bildschirm an, Stangengewicht
          skin, fx },             // Design, Comic-Ausruf
-  theme: { c, mode, font, scene, pos }, // eigenes Design oder null
+  theme: { c, mode, font, scene, x, y, z, tall }, // eigenes Design oder null; x, y, z = Bildausschnitt
   backup: { t, later },          // letztes Backup, Erinnerung verschoben bis
   old: null                      // voriger Plan
 }
@@ -256,11 +257,11 @@ Die Funktion als zweites Argument von `toast()` blendet „Rückgängig“ ein.
 
 ### Welt hinzufügen
 
-Alle Einträge benutzen denselben Schlüssel, zum Beispiel `sea`.
+Alle Einträge benutzen denselben Schlüssel, zum Beispiel `frost`.
 
-1. `data/themes.js`: Tagesfarben, Grundfarben, Schrift, Szene und Ausrufe in `THEMES`. `grim: true` ordnet die Welt unter „Düstere Welten“ ein, `calm: true` unter „Welten ohne Figur“.
+1. `data/themes.js`: Tagesfarben, Grundfarben, Schrift, Szene und Ausrufe in `THEMES`. `grim: true` ordnet die Welt unter „Düstere Welten“ ein, `calm: true` unter „Welten ohne Figur“, sonst steht sie oben beim Original.
 2. `src/js/components/scenes.js`: Hintergrund in `BACKDROPS`, Platz der Figur in `SPOT`. `var(--f)` ist die Farbe des Trainingstags. Ohne Eintrag in `SPOT` bleibt die Welt ohne Figur, der Hintergrund bekommt dann die Stufe 0–3 und kann sich mit ihr verändern.
-3. `src/js/components/heroes.js`: Figur in `HERO_ART`. Bei Welten ohne Figur entfällt dieser Schritt. `build()` legt die Körpermaße je Stufe fest, `SHAPES` enthält jede Körperform schlank und massig. `torso()`, `arms()` und `grips()` zeichnen Rumpf, Arme und Fäuste, die Haltung je Arm ist `down`, `up` oder `hip`. `face()` und `locks()` liefern Gesicht und Haare, `vest()`, `top()`, `belt()` und `strap()` die Kleidung. Aura, Ring und Schwingen der Verwandlungen kommen automatisch dazu. Mit einem Eintrag in `DARK` wird die Aura schwarz.
+3. `src/js/components/heroes.js`: Figur in `HERO_ART`. Bei Welten ohne Figur entfällt dieser Schritt. `build()` legt die Körpermaße je Stufe fest, `SHAPES` enthält jede Körperform schlank und massig. `torso()`, `arms()` und `grips()` zeichnen Rumpf, Arme und Fäuste, die Haltung je Arm ist `down`, `up` oder `hip`. `face()` und `locks()` liefern Gesicht und Haare, `vest()`, `top()`, `belt()` und `strap()` die Kleidung. Aura, Ring und Schwingen der Verwandlungen kommen automatisch dazu.
 4. `data/heroes.js`: Name, Geschichte und vier Formen in `HEROES`, bei Welten ohne Figur mit `place: true`. Ab wie vielen Trainings eine Form gilt, steht in `FORM_AT`.
 
 Die Schriftfarbe auf den Tagesfarben berechnet `theme.js` selbst. Bei den Grundfarben auf genug Kontrast achten.
@@ -276,7 +277,7 @@ Automatische Tests liegen dem Repo nicht bei. Vor jeder Veröffentlichung kurz d
 - [ ] Training starten, Satz abhaken, Pause ablaufen lassen, Seite neu laden: Der Stand bleibt erhalten.
 - [ ] Training beenden: Es erscheint unter *Fortschritt*, und beim nächsten Mal stimmt der Vorschlag.
 - [ ] Supersatz verbinden und eine Runde trainieren: Pause erst nach der letzten Übung.
-- [ ] Design wechseln, eigenes Design mit Bild anlegen, neu laden.
+- [ ] Design wechseln, eigenes Design mit Bild anlegen, Ausschnitt verschieben, neu laden.
 - [ ] Kurzversion starten: Übungen und Sätze entsprechen der Vorschau.
 - [ ] Backup-Datei sichern und wieder einspielen.
 - [ ] Netzwerk ausschalten und neu laden: Die App startet.
@@ -284,7 +285,7 @@ Automatische Tests liegen dem Repo nicht bei. Vor jeder Veröffentlichung kurz d
 
 ## Veröffentlichen
 
-1. In `sw.js` die `VERSION` erhöhen, z. B. `plate-lore-v11` → `plate-lore-v12`. Sonst behalten installierte Apps die alte Fassung.
+1. In `sw.js` die `VERSION` erhöhen, z. B. `plate-lore-v13` → `plate-lore-v14`. Sonst behalten installierte Apps die alte Fassung.
 2. Neue Dateien der App in die Liste `CORE` eintragen, gelöschte entfernen. **Eine Datei, die es nicht gibt, lässt das ganze Update scheitern.** `README.md` und `docs/` gehören nicht hinein.
 3. Pushen. GitHub Pages veröffentlicht automatisch.
 4. App öffnen, schließen und erneut öffnen: Die neue Version ist aktiv.

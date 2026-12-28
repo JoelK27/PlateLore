@@ -3,46 +3,6 @@
 export const FORM_AT = [0, 10, 50, 100]; // Trainings bis zur jeweiligen Form
 
 export const HEROES = {
-  aura: {
-    n: 'Kaya Bergsturm',
-    s: 'Ein Erdrutsch begrub Kayas Dorf. Drei Tage hob sie allein die Felsen beiseite. Seitdem trainiert sie, damit sie nie wieder zu schwach ist.',
-    f: ['Felsenkind', 'Aurafunke', 'Sturmring', 'Himmelsbrecherin'],
-  },
-  sea: {
-    n: 'Kapitänin Brisa',
-    s: 'Brisas Flotte sank in einer einzigen Nacht. Sie überlebte als Einzige und jagt den Sturm, der ihr alles nahm.',
-    f: ['Leichtmatrosin', 'Sturmläuferin', 'Wellenherrin', 'Königin der Flut'],
-  },
-  moon: {
-    n: 'Nox, die Eule',
-    s: 'Niemand kennt das Gesicht hinter der Maske. Nox hat seinen Namen abgelegt, als er schwor, über die Schlafenden zu wachen.',
-    f: ['Nestling', 'Nachtflügel', 'Mondjäger', 'Lautlose Legende'],
-  },
-  rune: {
-    n: 'Liora Sternknoten',
-    s: 'Liora las das eine Buch, das verschlossen bleiben sollte. Die Runen flüstern seitdem, und nur ihre Disziplin hält sie im Zaum.',
-    f: ['Zauberlehrling', 'Runenleserin', 'Sternenweberin', 'Erzmagierin'],
-  },
-  blade: {
-    n: 'Meister Hagane',
-    s: 'Hagane zog sein Schwert einmal zu früh und verlor einen Freund. Seit dreißig Jahren übt er jeden Morgen denselben Schnitt.',
-    f: ['Wanderer', 'Klingenhauch', 'Eisenherz', 'Ein Schnitt, ein Sieg'],
-  },
-  mecha: {
-    n: 'Juno Funke',
-    s: 'Juno ist die letzte Pilotin ihrer Staffel. Der Mech folgt jeder Faser ihrer Muskeln, und er verzeiht keine Schwäche.',
-    f: ['Testpilotin', 'Voll synchron', 'Reaktorherz', 'Titan der Neonstadt'],
-  },
-  lantern: {
-    n: 'Minu Regenlicht',
-    s: 'Minu sucht in jeder Regennacht nach seinem Bruder. Bis er ihn findet, führt er die Seelen heim, die sonst niemand sieht.',
-    f: ['Laternenkind', 'Geisterfreund', 'Hüter der Gasse', 'Licht der tausend Seelen'],
-  },
-  arena: {
-    n: 'Boro der Bison',
-    s: 'Boro wurde in der Arena geboren und hat sich dort freigekämpft. Er kehrt nur zurück, damit niemand sonst dort kämpfen muss.',
-    f: ['Herausforderer', 'Publikumsliebling', 'Donnerhuf', 'Titan der Arena'],
-  },
   crow: {
     n: 'Seraphe, die Richterin',
     s: 'Einst trug Seraphe einen Kranz aus Licht. Sie zerbrach ihn selbst, als sie den ersten Unschuldigen verurteilte.',

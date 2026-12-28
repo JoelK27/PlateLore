@@ -53,10 +53,10 @@ const RING =
   'M-23 -25Q-10 -37 5 -37Q20 -37 30 -23L25 -27L21 -21L16 -29L10 -23L4 -31L-3 -23L-8 -29L-14 -21L-17 -27Z';
 
 /* Gesicht: skin, sh (Schatten), eye, eye2 (heller Irisrand), brow, mouth, lip,
-   man (kantiger Kiefer), fem (Lippen), open (Stirn frei), dark, old, lit */
+   man (kantiger Kiefer), fem (Lippen), dark, old */
 function face(o, stage) {
   const id = `ey${serial++}`,
-    glow = stage > 1 || o.lit;
+    glow = stage > 1;
   const white = 'M-8 1.5C-6 -3.5 0 -5.5 4 -4.8C7.5 -4 9 -1 8.5 2.5C6 5.5 0 6.4 -4.5 4.6Z';
   const eye = (x, y, sx) =>
     at(
@@ -78,16 +78,9 @@ function face(o, stage) {
         l(o.sh, 1, 'M-7 -5.4Q0 -11 9 -8.4'),
     );
   const brow = (x, y, sx) =>
-    at(
-      `translate(${x} ${y}) scale(${sx} 1)`,
-      p(o.brow, o.soft ? 'M-8 0Q0 -6 12 -4Q1 -3 -7.4 2.6Z' : 'M-9 2.6Q-2 -3.4 13 -7Q2 0 -8.4 5.2Z', 0.5),
-    );
+    at(`translate(${x} ${y}) scale(${sx} 1)`, p(o.brow, 'M-9 2.6Q-2 -3.4 13 -7Q2 0 -8.4 5.2Z', 0.5));
   const mouths = {
     set: l(LN, 1.5, 'M-13 27.4Q-7 26 0 27.6'),
-    smirk: l(LN, 1.5, 'M-13 28Q-6 28.4 1 24.6L2.4 23.4'),
-    grit:
-      p('#f7f2f4', 'M-13 25.6Q-6 25 2 24.4Q0 29.6 -6 30Q-11 29.6 -13 25.6Z', 1.1) +
-      l(LN, 0.8, 'M-12 27.6Q-6 27.4 1 26.6M-8 25.4V29.6M-3.6 25.2V29.6'),
     down: l(LN, 1.5, 'M-13 28.6Q-7 25.4 0 28.4'),
   };
   return (
@@ -95,15 +88,8 @@ function face(o, stage) {
     l(o.sh, 1.2, 'M28 1Q31 4 26 9') +
     p(o.skin, o.man ? JAW : HEAD) +
     p(o.sh, 'M27 2C25 14 22 22 15 28L0 38Q-3 39.4 -6 38.6Q8 31 12 20Q18 14 18 2Q20 -10 16 -22L28 -20Z', 0) +
-    p(
-      o.sh,
-      o.open
-        ? 'M-26 -14Q0 -30 28 -12V-26H-26Z'
-        : 'M-26 -4L-20 -6L-14 1L-9 -5L-1 2L6 -4L14 3L20 -3L28 3V-26H-26Z',
-      0,
-    ) +
+    p(o.sh, 'M-26 -4L-20 -6L-14 1L-9 -5L-1 2L6 -4L14 3L20 -3L28 3V-26H-26Z', 0) +
     p('#fff4ea', 'M-23 9Q-20 13 -17 11Q-19 16 -21 18Q-23 14 -23 9Z', 0, 'opacity=".28"') +
-    (o.under || '') +
     (glow
       ? c(o.eye2, 9, 4, 12, 0, 'opacity=".13"') +
         c(o.eye2, 9, 4, 8.5, 0, 'opacity=".2"') +
@@ -135,27 +121,11 @@ function face(o, stage) {
   );
 }
 
-const plateBar = (y, half) =>
-  l(LN, 7, `M${-half} ${y}H${half}`) +
-  l('#8f98a5', 4, `M${-half} ${y}H${half}`) +
-  l('#e6ebf2', 1.2, `M${-half} ${y - 1.2}H${half}`) +
-  both(
-    [
-      [0.74, 60, 11, 'var(--f)'],
-      [0.855, 48, 9, '#2b2f3a'],
-      [0.95, 32, 7, '#5d6470'],
-    ]
-      .map(
-        ([q, h, w, f]) =>
-          `<rect x="${half * q - w / 2}" y="${y - h / 2}" width="${w}" height="${h}" rx="2.5" style="fill:${f}" stroke="${LN}" stroke-width="1.3"/><rect x="${half * q}" y="${y - h / 2 + 1}" width="${w / 2 - 1}" height="${h - 2}" fill="#000" opacity=".35"/><rect x="${half * q - w / 2 + 1.5}" y="${y - h / 2 + 4}" width="1.4" height="${h - 14}" fill="#fff" opacity=".6"/>`,
-      )
-      .join(''),
-  );
 /* ---------- Verwandlung hinter der Figur ---------- */
-export function power(stage, dark) {
+export function power(stage) {
   const hi = 'color-mix(in srgb,var(--f) 40%,#fff)',
     lo = 'color-mix(in srgb,var(--f) 82%,#fff)',
-    core = dark ? '#0a060d' : '#fff';
+    core = '#0a060d';
   const flames = (n, spread, height, fill, w, seed, a) =>
     each(n, (i) => {
       const t = (i / (n - 1)) * 2 - 1,
@@ -185,22 +155,13 @@ export function power(stage, dark) {
         const x = Math.cos(a) * n + 16,
           y = Math.sin(a) * n + 40;
         return (
-          lock(
-            [30, 54, x * 0.6, y * 0.62 - 14, x, y, 26],
-            i % 2 ? (dark ? '#160d1a' : lo) : dark ? '#251429' : hi,
-            1,
-          ) +
-          l(
-            dark ? lo : '#fff',
-            1.2,
-            `M40 48Q${x * 0.6} ${y * 0.62 - 12} ${x * 0.94} ${y * 0.95}`,
-            'opacity=".8"',
-          )
+          lock([30, 54, x * 0.6, y * 0.62 - 14, x, y, 26], i % 2 ? '#160d1a' : '#251429', 1) +
+          l(lo, 1.2, `M40 48Q${x * 0.6} ${y * 0.62 - 12} ${x * 0.94} ${y * 0.95}`, 'opacity=".8"')
         );
       }),
     );
   if (stage > 0)
-    s += `<g class="au">${flames(15, 104, 236, lo, 34, 2, 'opacity=".55"')}${flames(13, 88, 206, hi, 30, 11, 'opacity=".8"')}${flames(11, 72, 176, core, 32, 23, `opacity="${dark ? 0.92 : 0.85}"`)}</g>`;
+    s += `<g class="au">${flames(15, 104, 236, lo, 34, 2, 'opacity=".55"')}${flames(13, 88, 206, hi, 30, 11, 'opacity=".8"')}${flames(11, 72, 176, core, 32, 23, 'opacity=".92"')}</g>`;
   if (stage > 1)
     s +=
       `<g fill="none"><circle cy="-6" r="66" style="stroke:var(--f)" stroke-width="7" stroke-dasharray="58 11"/><circle cy="-6" r="66" stroke="#fff" stroke-width="1.6" stroke-dasharray="58 11"/><circle cy="-6" r="76" style="stroke:${hi}" stroke-width="1.6" stroke-dasharray="3 7"/></g>` +
@@ -470,7 +431,7 @@ const hand = (d, pose, side) => {
   const j = joints(d, pose);
   return [side * j.x, j.y];
 };
-/* wear: cloth [Stoff, Schatten], torn, brace [Farbe, Rand], wrap [Farbe, Schatten], bare (Schulter ohne Stoff daneben), mark (Zeichnung am Oberarm) */
+/* wear: cloth [Stoff, Schatten], torn, brace [Farbe, Rand], bare (Schulter ohne Stoff daneben), mark (Zeichnung am Oberarm) */
 function arm(d, skin, sh, pose, side, wear = {}) {
   const j = joints(d, pose),
     { g } = d,
@@ -541,11 +502,6 @@ function arm(d, skin, sh, pose, side, wear = {}) {
                 `M-6 ${cuff + 15}L6 ${cuff + 26}M6 ${cuff + 15}L-6 ${cuff + 26}`,
                 'opacity=".8"',
               )
-            : '') +
-          (wear.wrap
-            ? p(wear.wrap[0], 'M-40 36Q0 43 40 36V80H-40Z', 1.4) +
-              p(wear.wrap[1], 'M3 38H40V80H3Z', 0) +
-              l(wear.wrap[1], 1.4, 'M-30 46Q0 53 30 42M-30 55Q0 60 30 52M-30 64Q0 70 30 60')
             : ''),
     up ? forePath : `${G('fore', 'o')}M${G('fore', 'i')}`,
     { dark, rim: G('fore', 'o') },
@@ -708,641 +664,6 @@ const crown = (fill) =>
   p(fill, 'M-24 -28C-17 -45.5 -4 -47.8 5 -47.8C17 -47.5 27 -41 32 -29Q5 -39 -24 -28Z', 0);
 
 export const HERO_ART = {
-  /* Kaya: windzerzaustes türkises Haar, Stirnband, Hantel im Nacken */
-  aura(s) {
-    const d = build(s, 1),
-      skin = '#b27346',
-      sh = '#7a432b',
-      h = '#1b8f8c',
-      hd = '#0b4f55',
-      hi = '#6fe3d6',
-      pose = { l: 'up', r: 'up' },
-      [hx, hy] = hand(d, 'up', 1);
-    const back = [
-        [14, -34, 58, -56, 104, -44, 30],
-        [18, -24, 62, -34, 98, -14, 26],
-        [20, -10, 58, -12, 82, 18, 24],
-        [16, 2, 44, 10, 56, 42, 22],
-        [4, -42, 44, -76, 84, -74, 24],
-      ],
-      bang = [
-        [-8, -40, -26, -22, -25, 6, 15],
-        [0, -42, -14, -18, -13, 1, 14],
-        [8, -42, 2, -16, 3, 0, 13],
-        [16, -40, 18, -16, 14, 4, 13],
-        [24, -34, 32, -12, 27, 20, 13],
-        [-14, -36, -36, -20, -36, -2, 12],
-      ];
-    return (
-      head(d, locks(back, hd), shine(back, h, 2)) +
-      plateBar(hy, hx + 62 + 6 * d.m) +
-      torso(d, skin, sh) +
-      top(d, '#e4dde8', '#a398ad', '#6a35c9') +
-      belt(d, '#3b1d63', '#c9b7e8', '#2a1448') +
-      head(
-        d,
-        face({ skin, sh, eye: '#7a1550', eye2: '#ff6dbb', brow: hd, mouth: 'grit', fem: 1 }, s),
-        p(h, CAP),
-        locks(bang, h),
-        crown(h),
-        p(hi, RING, 0, 'opacity=".55"'),
-        shine(bang, hi, 1.1),
-        p('#e4dde8', 'M-29 -13Q0 -27 34 -13L33 -6Q0 -19 -28 -5Z'),
-        p('#8f8499', 'M14 -20Q26 -18 34 -13L33 -6Q24 -11 14 -13Z', 0),
-        l('#6a35c9', 1.4, 'M-28 -9Q0 -23 33 -9.5'),
-        locks(
-          [
-            [-12, -36, -24, -26, -27, -9, 9],
-            [10, -38, 12, -28, 7, -12, 9],
-            [22, -36, 32, -26, 30, -8, 9],
-          ],
-          h,
-        ),
-      ) +
-      arms(d, skin, sh, pose, { bare: 1, wrap: ['#e4dde8', '#a398ad'] }) +
-      grips(d, skin, sh, pose)
-    );
-  },
-  /* Kapitänin Brisa: Kupferhaar, Dreispitz, Augenklappe, offener Mantel */
-  sea(s) {
-    const d = build(s, 1),
-      h = '#9c3d1c',
-      hd = '#571a10',
-      hi = '#f09a5c',
-      gold = '#d0a040',
-      skin = '#e2b08a',
-      sh = '#a86f55',
-      pose = { l: 'hip', r: 'down' };
-    const back = [
-        [22, -10, 52, 26, 34, 64, 26],
-        [26, 0, 66, 46, 50, 98, 26],
-        [24, 10, 40, 66, 66, 88, 20],
-        [-20, -6, -46, 26, -34, 66, 22],
-        [-22, 4, -58, 50, -46, 96, 22],
-        [-18, 14, -34, 62, -60, 82, 16],
-      ],
-      bang = [
-        [-10, -30, -30, -8, -27, 30, 13],
-        [2, -32, -12, -14, -19, -1, 13],
-        [18, -32, 18, -12, 30, 6, 14],
-        [26, -24, 38, 10, 28, 42, 13],
-      ];
-    return (
-      head(d, locks(back, hd), shine(back, h, 2)) +
-      torso(d, skin, sh) +
-      top(d, '#efe7d9', '#b3a692', gold) +
-      vest(d, '#1a596a', '#0d3342', gold, 17, '#8f2a22') +
-      strap(d, '#4a2a18', '#c9973a') +
-      belt(d, '#3a2012', gold, '#241a2e') +
-      arms(d, skin, sh, pose, {
-        cloth: s < 2 ? ['#1a596a', '#0d3342'] : 0,
-        torn: s === 1,
-        brace: ['#4a2a18', gold],
-      }) +
-      grips(d, skin, sh, pose) +
-      (s < 2
-        ? shoulders(
-            d,
-            p(gold, 'M-20 -12Q0 -27 20 -8L22 2L15 -1L15 9L8 1L5 11L-1 1L-6 9L-10 0L-16 4Z', 1.2) +
-              l('#8a641c', 1.3, 'M-18 -9Q0 -20 18 -4M-10 -4V2M-1 -5V3M8 -4V3'),
-          )
-        : '') +
-      head(
-        d,
-        face({ skin, sh, eye: '#12584a', eye2: '#5fd9b0', brow: hd, mouth: 'smirk', fem: 1 }, s),
-        p('#0d0b12', 'M-26 0Q-17 -5 -8 0Q-8 11 -15 14Q-24 12 -26 0Z'),
-        l('#0d0b12', 2, 'M-25 0L-28 -8M-8 1L28 -18'),
-        l('#4a4658', 1, 'M-23 1Q-17 -2 -11 1'),
-        p(h, 'M-28 -2C-32 -20 -18 -32 4 -32C26 -32 36 -16 32 8L26 -8C16 -18 -14 -18 -26 -8Z'),
-        locks(bang, h),
-        shine(bang, hi, 1.1),
-        l(gold, 1.6, 'M28 11q3 5 0 8q-4 -2 0 -8'),
-        p('#17151f', 'M-70 -14Q-44 -28 -36 -50Q-4 -74 34 -56Q46 -34 74 -22Q42 -8 2 -26Q-38 -10 -70 -14Z'),
-        p('#0a090f', 'M34 -56Q46 -34 74 -22Q42 -8 2 -26Q34 -34 34 -56Z', 0),
-        p('#2b2838', 'M-34 -48Q-4 -68 30 -54Q14 -52 0 -40Q-14 -46 -34 -48Z', 0),
-        l(gold, 2, 'M-68 -14Q-38 -14 2 -29Q42 -12 72 -22'),
-        at(
-          'translate(-8 -42) rotate(-6)',
-          l('#d8d0c2', 2, 'M-9 0H9') + both(l('#d8d0c2', 3, 'M6 -4V4M9.5 -2.5V2.5')),
-        ),
-        p('#8f1f1a', 'M32 -50C46 -82 82 -92 102 -76C88 -76 78 -66 70 -58C58 -46 44 -44 32 -50Z'),
-        l('#e0674e', 1.1, 'M38 -51Q60 -74 92 -77M58 -66L62 -56M70 -71L72 -61'),
-      )
-    );
-  },
-  /* Nox: Eulenmaske, Federschultern, eng anliegender Kampfanzug */
-  moon(s) {
-    const d = build(s),
-      amber = s > 1 ? '#fff' : '#ffb21e',
-      suit = '#30494a',
-      dark = '#16282a',
-      pose = { l: 'down', r: 'down' };
-    const feather = (x, y, a, k, f) =>
-      at(
-        `translate(${x} ${y}) rotate(${a}) scale(${k})`,
-        p(f, 'M-9 0C-11 14 -8 26 0 38C8 26 11 14 9 0Z', 1.1) +
-          p('#00000055', 'M0 0V38C8 26 11 14 9 0Z', 0) +
-          l('#5e938b', 0.9, 'M0 3V33M0 12l-5 5M0 20l-5 5M0 12l5 5'),
-      );
-    const mantle =
-      each(6, (i) =>
-        feather(-20 + i * 8, 6 + Math.abs(i - 2) * 1.5, 12 - i * 13, 1, i % 2 ? '#142e2c' : '#1d403c'),
-      ) +
-      each(5, (i) =>
-        feather(-20 + i * 10, -22 + Math.abs(i - 2) * 2.5, 22 - i * 16, 0.95, i % 2 ? '#24504b' : '#2d625b'),
-      );
-    return (
-      locks(
-        [
-          [20, 58, 74, 30, 160, 34, 24],
-          [22, 64, 80, 62, 176, 6, 20],
-          [18, 68, 70, 82, 146, 66, 16],
-        ],
-        'var(--f)',
-      ) +
-      l('#00000066', 1.2, 'M34 56Q86 40 150 34M34 64Q90 62 160 16') +
-      torso(d, suit, dark) +
-      strap(d, '#0a1212', '#8d7f68') +
-      belt(d, '#0a1212', '#a4957a', '#0e1a1b') +
-      arms(d, suit, dark, pose, { bare: 1, brace: ['#0f1c1d', '#a4957a'] }) +
-      grips(d, '#1a2c2d', '#0b1516', pose) +
-      shoulders(d, mantle) +
-      head(
-        d,
-        locks(
-          [
-            [-30, -40, -50, -50, -72, -78, 15],
-            [-34, -34, -56, -36, -80, -56, 13],
-            [-36, -26, -56, -20, -74, -32, 11],
-            [34, -40, 54, -50, 78, -78, 15],
-            [38, -34, 60, -36, 86, -56, 13],
-            [40, -26, 60, -20, 80, -32, 11],
-          ],
-          '#1b3b38',
-        ),
-        shine(
-          [
-            [-30, -40, -50, -50, -72, -78, 15],
-            [34, -40, 54, -50, 78, -78, 15],
-          ],
-          '#4a7d76',
-          1.1,
-        ),
-        p('#122b2a', 'M-44 44C-58 0 -42 -58 2 -60C48 -58 62 0 48 44Q2 62 -44 44Z'),
-        p('#071312', 'M2 -60C48 -58 62 0 48 44Q30 52 16 54Q42 0 2 -60Z', 0),
-        locks(
-          [
-            [-10, -56, -30, -34, -38, 6, 16],
-            [-2, -58, -12, -44, -14, -28, 14],
-            [8, -58, 12, -44, 10, -28, 14],
-            [16, -56, 38, -34, 44, 6, 16],
-          ],
-          '#1b3b38',
-        ),
-        shine(
-          [
-            [-10, -56, -30, -34, -38, 6, 16],
-            [16, -56, 38, -34, 44, 6, 16],
-          ],
-          '#4a7d76',
-          1.1,
-        ),
-        p('#050a0b', 'M-34 40C-42 4 -34 -32 -2 -36C30 -32 40 4 34 40Q0 54 -34 40Z'),
-        p(
-          '#d9cdb4',
-          'M-6 -10Q0 -30 18 -30Q34 -22 34 -2Q32 20 14 30L-6 34L-22 26Q-32 14 -32 -4Q-30 -26 -16 -28Q-8 -24 -6 -10Z',
-        ),
-        p('#8d7f68', 'M34 -2Q32 20 14 30L-6 34Q18 16 22 -6Q24 -22 18 -30Q34 -22 34 -2Z', 0),
-        l(
-          '#5e4d3a',
-          1.1,
-          'M-6 -8L-6 8M4 -24L16 -20M8 -28L22 -23M-18 -25L-24 -18M20 22L26 10M14 26L22 16M-20 22L-27 12',
-        ),
-        c(amber, 12, 0, 22, 0, 'opacity=".18"'),
-        c(amber, -20, 0, 17, 0, 'opacity=".18"'),
-        p(LN, 'M-2 -4L10 -14Q24 -16 29 -10Q30 6 20 12Q6 12 -2 -4Z', 0),
-        p(LN, 'M-10 -4L-18 -14Q-28 -14 -30 -8Q-30 8 -23 12Q-13 10 -10 -4Z', 0),
-        p(amber, 'M4 -4L13 -9Q21 -10 25 -6Q25 3 18 7Q9 7 4 -4Z', 0),
-        p(amber, 'M-13 -4L-19 -9Q-25 -9 -27 -5Q-27 4 -22 7Q-15 6 -13 -4Z', 0),
-        `<ellipse cx="16" cy="-1" rx="3" ry="5" style="fill:${s > 1 ? 'var(--f)' : LN}"/><ellipse cx="-21" cy="-1" rx="2.3" ry="5" style="fill:${s > 1 ? 'var(--f)' : LN}"/>`,
-        p('#2a1c14', 'M-12 6L-6 0L0 7L-7 24Z'),
-        l('#8a6a4a', 1, 'M-7 4L-7.5 18'),
-        l('#fff6e0', 1.2, 'M2 -26Q-2 -14 -5 -11M-9 -25Q-7 -16 -6 -12', 'opacity=".7"'),
-      ) +
-      p('var(--f)', 'M-52 36Q0 58 54 34L60 57Q4 84 -58 59Z', 1.5) +
-      p('#00000055', 'M16 49Q34 44 54 34L60 57Q38 69 12 71Z', 0) +
-      l('#00000077', 1.3, 'M-48 47Q0 68 54 46M-50 54Q-6 74 34 65') +
-      l('#ffffff66', 1.4, 'M-46 41Q-20 50 4 50')
-    );
-  },
-  /* Liora: langes helles Haar, schmale Brille, schwebender Ring, Hantelstab */
-  rune(s) {
-    const d = build(s, 1),
-      skin = '#efcfc2',
-      sh = '#b58390',
-      h = '#8f7cc4',
-      hd = '#453570',
-      hi = '#e0d4ff',
-      g = '#cfa347',
-      pose = { l: 'up', r: 'hip' },
-      [hx, hy] = hand(d, 'up', -1);
-    const back = [
-        [-18, -20, -58, 34, -52, 126, 34],
-        [22, -22, 66, 34, 60, 128, 38],
-        [-20, 0, -44, 60, -72, 104, 20],
-        [24, 0, 50, 60, 84, 108, 22],
-        [0, 10, -30, 70, -36, 142, 24],
-        [10, 10, 36, 70, 40, 142, 24],
-      ],
-      bang = [
-        [-6, -42, -28, -16, -29, 40, 14],
-        [0, -44, -17, -20, -15, -1, 14],
-        [8, -44, 2, -18, -3, 1, 13],
-        [15, -42, 16, -18, 9, 0, 13],
-        [24, -36, 40, 0, 30, 56, 15],
-      ];
-    return (
-      `<g fill="none" transform="translate(2 -54) rotate(-10)"><ellipse rx="58" ry="12" stroke="${LN}" stroke-width="4.4"/><ellipse rx="58" ry="12" stroke="${g}" stroke-width="2.2"/></g>` +
-      head(d, locks(back, hd), shine(back, h, 2)) +
-      torso(d, skin, sh) +
-      top(d, '#35317a', '#1c194a', g) +
-      vest(d, '#2a2668', '#151239', g, 18, '#5b2a6e') +
-      belt(d, '#3a2358', g, '#17143c') +
-      head(
-        d,
-        face({ skin, sh, eye: '#2a2f8f', eye2: '#8f9dff', brow: hd, mouth: 'set', fem: 1 }, s),
-        `<g fill="#cfe0ff" fill-opacity=".1" stroke="${LN}" stroke-width="2.6"><path d="M-3 -1H21L20 10Q9 16 -1 10Z"/><path d="M-10 -1H-26L-26 9Q-19 14 -12 9Z"/></g><g fill="none" stroke="${g}" stroke-width="1.2"><path d="M-3 -1H21L20 10Q9 16 -1 10Z"/><path d="M-10 -1H-26L-26 9Q-19 14 -12 9Z"/><path d="M-10 1Q-6 -1 -3 1M21 1L28 0"/></g>`,
-        p(h, CAP),
-        locks(bang, h),
-        crown(h),
-        p(hi, RING, 0, 'opacity=".6"'),
-        shine(bang, hi, 1.1),
-      ) +
-      arms(d, skin, sh, pose, {
-        cloth: s < 2 ? ['#2a2668', '#151239'] : 0,
-        torn: s === 1,
-        brace: ['#2a2668', g],
-      }) +
-      at(
-        path`translate(${hx} ${hy}) rotate(-4)`,
-        l(LN, 6.5, 'M0 -78V150') +
-          l('#5a3822', 3.8, 'M0 -78V150') +
-          l('#9a6a44', 1, 'M-1 -78V150') +
-          l(LN, 7, 'M-26 -88H26') +
-          l('#8f98a5', 4, 'M-26 -88H26') +
-          both(
-            `<rect x="15" y="-109" width="9" height="42" rx="2" style="fill:var(--f)" stroke="${LN}" stroke-width="1.3"/><rect x="25" y="-101" width="7" height="26" rx="2" fill="#2b2f3a" stroke="${LN}" stroke-width="1.3"/>`,
-          ) +
-          p(g, 'M0 -103L8 -88L0 -71L-8 -88Z') +
-          c('#fff', 0, -88, 2.6),
-      ) +
-      grips(d, skin, sh, pose)
-    );
-  },
-  /* Meister Hagane: grauer Haarknoten, Narben, Schwert auf dem Rücken */
-  blade(s) {
-    const d = build(s),
-      skin = '#c18a66',
-      sh = '#80492f',
-      h = '#b3b7c0',
-      hd = '#5f6472',
-      hi = '#f4f6fa',
-      red = '#7a1a26',
-      redD = '#450c14',
-      pose = { l: 'down', r: 'hip' };
-    const beard = [
-        [-14, 26, -20, 40, -16, 58, 11],
-        [-6, 34, -8, 50, -5, 70, 12],
-        [2, 34, 4, 52, 5, 74, 13],
-        [10, 30, 15, 46, 14, 64, 12],
-        [19, 22, 25, 36, 24, 50, 10],
-      ],
-      strands = [
-        [-10, -40, -30, -30, -28, 6, 9],
-        [-14, -38, -36, -16, -34, 14, 6],
-        [24, -34, 38, -10, 32, 22, 10],
-        [20, -38, 40, -20, 42, 6, 6],
-      ];
-    const robe =
-      s < 2
-        ? vest(d, red, redD, '#d8ccb4', 24, redD)
-        : onTorso(
-            d,
-            p(red, path`M${d.n + 1} 44C${d.n + 16} 84 2 124 ${-d.wa - 20} 160V210H200V30Z`, 0) +
-              p(redD, path`M${d.n + 22} 40C${d.n + 34} 96 30 140 ${-6} 172V210H200V30Z`, 0) +
-              l(LN, 5, path`M${d.n + 1} 44C${d.n + 16} 84 2 124 ${-d.wa - 20} 160`) +
-              l('#d8ccb4', 2.8, path`M${d.n + 1} 44C${d.n + 16} 84 2 124 ${-d.wa - 20} 160`) +
-              l(
-                NIGHT,
-                1.3,
-                path`M${d.n + 30} 70Q40 120 4 160M${d.lat} 96Q48 140 20 176M-20 156Q-10 168 -14 180`,
-                'opacity=".5"',
-              ),
-            1.05,
-          ) + at('scale(1.05 1)', l(LN, 1.6, d.get('trunk', 'o')));
-    return (
-      at(
-        'rotate(38)',
-        l(LN, 11, 'M0 -88V-142') +
-          l('#4a141c', 8, 'M0 -88V-142') +
-          each(6, (i) => p('#d8ccb4', `M0 ${-93 - i * 8}l3 -3.5l-3 -3.5l-3 3.5Z`, 0)) +
-          `<ellipse cy="-84" rx="15" ry="5" fill="#a27c34" stroke="${LN}" stroke-width="1.5"/>` +
-          l(LN, 12, 'M0 -78V130') +
-          l('#1c1c26', 9, 'M0 -78V130') +
-          l('#4a4a5c', 1.4, 'M-2 -76V0'),
-      ) +
-      torso(d, skin, sh) +
-      l('#e8b49c', 2.4, path`M${-26 - 12 * d.m} 88L-6 126M-22 148L-8 162`) +
-      l(sh, 1, path`M${-24 - 12 * d.m} 89L-4 126`) +
-      robe +
-      belt(d, '#1a1a24', '#d8ccb4', '#23202c') +
-      arms(d, skin, sh, pose, {
-        l: { bare: s > 1, cloth: s < 2 ? [red, redD] : 0, torn: s === 1, wrap: ['#d8ccb4', '#94866e'] },
-        r: { cloth: s < 2 ? [red, redD] : 0, torn: s === 1, wrap: ['#d8ccb4', '#94866e'] },
-      }) +
-      grips(d, skin, sh, pose) +
-      head(
-        d,
-        p(hd, 'M-6 -42C-20 -52 -18 -76 2 -80C22 -82 34 -68 26 -56C24 -48 16 -44 12 -42Z'),
-        locks(
-          [
-            [-2, -44, -14, -62, 4, -82, 10],
-            [6, -44, 10, -66, 22, -80, 11],
-            [10, -46, 24, -56, 30, -70, 9],
-          ],
-          h,
-        ),
-        p('var(--f)', 'M-7 -51L13 -51L12 -42L-6 -42Z'),
-        face(
-          {
-            skin,
-            sh,
-            eye: '#4a0f14',
-            eye2: '#e8685a',
-            brow: '#d3d6dd',
-            mouth: 'down',
-            old: 1,
-            man: 1,
-            open: 1,
-          },
-          s,
-        ),
-        l('#e8b49c', 2, 'M4 -14L15 18'),
-        p(h, 'M-21 20Q-14 21 -7 21.5Q2 20 10 21Q18 20 23 14L21 30Q8 46 -8 44Q-18 38 -21 20Z'),
-        p(sh, 'M-13 25.5Q-6 23.5 1 25.5Q-4 30 -13 25.5Z', 0),
-        l(LN, 1.3, 'M-13 26.5Q-6 25 1 26.5'),
-        locks(beard, h),
-        shine(beard, hi, 1.1),
-        p(h, CAP.replace('L27 -6C20 -26 -16 -26 -26 -8Z', 'L27 -8C18 -34 -14 -34 -26 -10Z')),
-        l(hd, 1.2, 'M-22 -22Q-14 -38 0 -44M-14 -30Q-6 -40 4 -44M26 -20Q18 -38 8 -44M16 -32Q12 -40 6 -44'),
-        locks(strands, h),
-        shine(strands, hi, 1),
-      )
-    );
-  },
-  /* Juno: orangefarbene Mähne, Pilotenvisier, Funkgerät */
-  mecha(s) {
-    const d = build(s, 1),
-      skin = '#855239',
-      sh = '#4e2b20',
-      h = '#c25a12',
-      hd = '#6e2a0a',
-      hi = '#ffb45c',
-      pose = { l: 'hip', r: 'hip' };
-    const tuft = (n, r, k, w) =>
-      Array.from({ length: n }, (_, i) => {
-        const a = Math.PI * (0.88 + (i / (n - 1)) * 1.3),
-          q = r * (0.9 + noise(i + n) * 0.24),
-          x = Math.cos(a),
-          y = Math.sin(a);
-        return [
-          x * 20 + 4,
-          y * 20 - 12,
-          x * q * 0.8 + 4 - y * k,
-          y * q * 0.8 - 12 + x * k,
-          x * q + 4 + y * k,
-          y * q - 12 - x * k,
-          w,
-        ];
-      });
-    const o1 = tuft(15, 76, 12, 30),
-      o2 = tuft(11, 58, -10, 27),
-      bang = [
-        [-12, -36, -30, -26, -34, -4, 14],
-        [22, -36, 38, -22, 36, 6, 14],
-        [28, -26, 42, -2, 34, 26, 12],
-      ];
-    return (
-      head(d, locks(o1, hd), locks(o2, h), shine(o2, hi, 1.2)) +
-      torso(d, skin, sh) +
-      top(d, '#2f3a48', '#171f29', 'var(--f)') +
-      vest(d, '#bcc6cf', '#76828e', 'var(--f)', 19, '#56616d') +
-      belt(d, '#1b222c', 'var(--f)', '#2f3a48') +
-      arms(d, skin, sh, pose, {
-        cloth: s < 2 ? ['#bcc6cf', '#76828e'] : 0,
-        torn: s === 1,
-        brace: ['#343e4b', 'var(--f)'],
-      }) +
-      grips(d, '#343e4b', '#1b222c', pose) +
-      head(
-        d,
-        face({ skin, sh, eye: '#0c5a6e', eye2: '#58e6f5', brow: '#1f0d08', mouth: 'smirk', fem: 1 }, s),
-        l('#e0a88e', 1.6, 'M14 15L22 12'),
-        p(h, 'M-30 -8C-34 -30 -18 -44 4 -44C28 -44 38 -26 33 -4L26 -16H-22Z'),
-        locks(bang, h),
-        shine(bang, hi, 1),
-        p('#171d27', 'M-36 -26Q0 -44 40 -28L38 -9Q2 -23 -33 -8Z'),
-        p('#2fb8cc', 'M-31 -23Q0 -38 34 -25L33 -14Q2 -27 -29 -13Z', 1),
-        p('#c9fbff', 'M-24 -25L-10 -29.5L-17 -19L-26 -16ZM-6 -30L0 -31L-6 -21L-11 -20Z', 0, 'opacity=".85"'),
-        c('#171d27', 34, 5, 11, 1.3),
-        c('#4c5866', 34, 5, 7),
-        c('var(--f)', 34, 5, 3.6),
-        l(LN, 3.6, 'M32 15Q22 34 -1 34'),
-        l('#8f98a5', 1.6, 'M32 15Q22 34 -1 34'),
-        c('#171d27', -2, 34, 3.2, 1),
-      )
-    );
-  },
-  /* Minu: Regenmantel mit Kapuze, Papierlaterne, Irrlichter */
-  lantern(s) {
-    const d = build(s),
-      skin = '#e0b591',
-      sh = '#9a674f',
-      y = '#c08a1e',
-      yd = '#73490f',
-      yh = '#f0c052',
-      pose = { l: 'up', r: 'down' },
-      [hx, hy] = hand(d, 'up', -1);
-    const wisp = (x, w, k) =>
-      at(
-        `translate(${x} ${w}) scale(${k})`,
-        c('#a9d8ff', 0, 0, 26, 0, 'opacity=".16"') +
-          locks(
-            [
-              [0, 12, -12, -8, 6, -40, 20],
-              [4, 12, 14, -6, 20, -26, 12],
-              [-4, 12, -18, -4, -14, -24, 11],
-            ],
-            '#bfe3ff',
-            0,
-            'opacity=".75"',
-          ) +
-          c('#e9f6ff', 0, 8, 11) +
-          p('#1b2a44', 'M-7 6L-2 8L-7 11ZM7 6L2 8L7 11Z', 0),
-      );
-    const bang = [
-      [-8, -36, -24, -18, -25, 8, 13],
-      [-2, -38, -16, -16, -17, 3, 13],
-      [6, -38, -2, -14, -5, 5, 13],
-      [14, -37, 12, -14, 7, 2, 13],
-      [21, -34, 26, -12, 20, 8, 12],
-      [25, -28, 34, 0, 26, 26, 10],
-    ];
-    return (
-      torso(d, skin, sh) +
-      vest(d, y, yd, yh, 21, yd) +
-      both(
-        p(yh, path`M${d.n + 26 + 14 * d.m} 101a3.5 3.5 0 1 0 .1 0ZM${d.lat - 8} 126a3 3 0 1 0 .1 0Z`, 1.1),
-      ) +
-      belt(d, '#3a2408', '#d8ccb0', '#2a2030') +
-      arms(d, skin, sh, pose, { cloth: s < 2 ? [y, yd] : 0, torn: s === 1, wrap: ['#d8ccb0', '#94866e'] }) +
-      grip(d, skin, sh, 'down', 1) +
-      head(
-        d,
-        p(yd, 'M-48 40C-60 -12 -46 -62 4 -68C50 -62 62 -12 50 40Q26 60 2 60Q-22 60 -48 40Z'),
-        p(y, 'M-48 40C-60 -12 -46 -62 4 -68C-6 -40 -16 -44 -30 -24Q-44 4 -34 50Z', 0),
-        l(yh, 1.6, 'M-46 34C-56 -12 -42 -56 2 -65'),
-        l(NIGHT, 1.2, 'M8 -64Q34 -48 42 -14M46 10Q46 26 42 38', 'opacity=".4"'),
-        p('#120b08', 'M-34 36C-44 -6 -34 -44 2 -47C36 -44 46 -6 36 34Q18 54 0 54Q-18 54 -34 36Z'),
-        face({ skin, sh, eye: '#7a3a0c', eye2: '#ffb347', brow: '#100d18', mouth: 'set', man: 1 }, s),
-        p('#1b1826', CAP.replace('-49', '-44')),
-        locks(bang, '#1b1826'),
-        at('translate(0 5)', crown('#1b1826')),
-        p('#5d5685', RING, 0, 'opacity=".6"'),
-        shine(bang, '#6f689c', 1.1),
-        p(y, 'M-42 34Q-6 60 44 32L48 44Q4 72 -46 46Z'),
-        p(yd, 'M14 47Q28 42 44 32L48 44Q30 56 12 60Z', 0),
-        l(yh, 1.3, 'M-42 38Q-6 63 45 36'),
-      ) +
-      wisp(d.sw + 48, 4, 0.95) +
-      wisp(-66, -66, 0.5) +
-      wisp(84, -62, 0.6) +
-      at(
-        path`translate(${hx - 2} ${hy + 60})`,
-        c('#ff9a3c', 0, 0, 54, 0, 'opacity=".24"') +
-          l(LN, 2, 'M0 -60V-28') +
-          p('#c2481c', 'M-20 -26Q-33 2 -20 30H20Q33 2 20 -26Z') +
-          p('#ff8f3c', 'M-14 -26Q-24 2 -14 30H13Q23 2 13 -26Z', 0) +
-          p('#ffdf8e', 'M-7 -26Q-12 2 -7 30H6Q11 2 6 -26Z', 0) +
-          l('#5e1c0c', 1.2, 'M-24 -15H24M-28 -4H28M-28 7H28M-24 18H24') +
-          `<rect x="-16" y="-33" width="32" height="7" rx="1.5" fill="#2a1c14" stroke="${LN}" stroke-width="1.3"/><rect x="-16" y="29" width="32" height="7" rx="1.5" fill="#2a1c14" stroke="${LN}" stroke-width="1.3"/>` +
-          l('#c2481c', 2, 'M0 36V50M-3 50V58M0 50V60M3 50V58'),
-      ) +
-      grip(d, skin, sh, 'up', -1)
-    );
-  },
-  /* Boro: Bison-Champion mit Mähne, Umhang und Gürtel */
-  arena(s) {
-    const d = build(s),
-      { sw, belt: b } = d,
-      f = '#8a5031',
-      fd = '#4a2415',
-      m = '#2c1710',
-      mh = '#8a5433',
-      g = '#cf9a34',
-      ey = s > 1 ? '#fff' : '#ff7a2e',
-      pose = { l: 'hip', r: 'hip' };
-    const mane = Array.from({ length: 23 }, (_, i) => {
-      const a = Math.PI * (0.82 + (i / 22) * 1.36),
-        r = 68 + noise(i) * 16,
-        x = Math.cos(a),
-        y = Math.sin(a);
-      return [
-        x * 24,
-        y * 24 + 6,
-        x * r * 0.75,
-        y * r * 0.75 + 10,
-        x * r,
-        y * r + 14 * (y > 0 ? 1.4 : 0.4),
-        24,
-      ];
-    });
-    const beard = [
-      [-14, 30, -22, 46, -18, 60, 15],
-      [-4, 34, -6, 52, -2, 70, 16],
-      [8, 34, 13, 52, 13, 66, 16],
-      [18, 28, 28, 44, 28, 58, 15],
-    ];
-    return (
-      p(
-        'var(--f)',
-        path`M${-sw - 34} 210C${-sw - 30} 120 ${-sw + 2} 62 -36 48H36C${sw - 2} 62 ${sw + 30} 120 ${sw + 36} 210Z`,
-        1.6,
-      ) +
-      p('#00000066', path`M36 48C${sw - 2} 62 ${sw + 30} 120 ${sw + 36} 210H30Z`, 0) +
-      both(
-        l(
-          '#00000066',
-          1.6,
-          path`M${sw + 4} 96Q${sw + 18} 150 ${sw + 14} 206M${sw - 8} 130Q${sw + 2} 170 ${sw - 6} 206`,
-        ),
-      ) +
-      torso(d, f, fd) +
-      p('#2a1a24', path`M${-b - 2} 184H${b + 2}L${b + 6} 210H${-b - 6}Z`) +
-      p('#1a1014', path`M${-b - 3} 164Q0 176 ${b + 3} 164L${b + 4} 192Q0 204 ${-b - 4} 192Z`, 1.6) +
-      both(p(g, path`M${b - 14} 169L${b - 4} 167V188L${b - 14} 190Z`, 1.2)) +
-      p(g, 'M-25 163Q0 170 25 163L28 182L22 198Q0 206 -22 198L-28 182Z', 1.7) +
-      p('#fff', 'M-23 165Q0 172 23 165V168Q0 175 -23 168Z', 0, 'opacity=".5"') +
-      p('#8f6418', 'M6 168Q16 167 25 163L28 182L22 198Q14 201 6 202Q14 186 6 168Z', 0, 'opacity=".6"') +
-      at('translate(0 184)', l(LN, 3.4, 'M-12 0H12') + both(l(LN, 5, 'M8 -6V6M13 -3.5V3.5'))) +
-      arms(d, f, fd, pose, { bare: 1, brace: ['#3a2418', g] }) +
-      grips(d, f, fd, pose) +
-      head(
-        d,
-        locks(mane, m),
-        shine(mane, mh, 1.3),
-        both(
-          p('#c8b698', 'M24 -26C48 -30 66 -44 62 -78C86 -50 76 -8 32 -4Z', 1.5) +
-            p('#6e5c46', 'M62 -78C86 -50 76 -8 32 -4Q62 -22 62 -78Z', 0) +
-            l('#3a2c20', 1, 'M34 -26L38 -8M44 -30L50 -13M54 -38L61 -24') +
-            l(g, 3.4, 'M51 -34L58 -19'),
-        ),
-        p(
-          f,
-          'M-28 -20C-34 0 -30 16 -26 30L-14 44Q0 50 14 44L26 28C30 14 34 0 30 -20C22 -40 -20 -40 -28 -20Z',
-        ),
-        p(fd, 'M30 -20C34 0 30 14 26 28L14 44Q6 47 0 47.5Q18 30 16 6Q14 -14 20 -34Z', 0),
-        l(fd, 1.6, 'M-22 14L-12 8M-24 20L-14 13M22 14L12 8M-3 -18L-5 4M3 -18L5 4'),
-        c(ey, 14, -2, 13, 0, 'opacity=".25"'),
-        c(ey, -14, -2, 13, 0, 'opacity=".25"'),
-        both(
-          p(LN, 'M3 1L10 -7L26 -11L24 3L12 7Z', 0) +
-            p(ey, 'M7 0.5L12 -4L22 -6.5L20.5 1L12 3.5Z', 0) +
-            (s > 1 ? '' : p(LN, 'M14 -4.5L16.5 -5.2L16 2.4L14 3Z', 0)) +
-            p(m, 'M1 -4L8 -13L29 -19L27 -10L9 -6Z', 0.8),
-        ),
-        l('#d99c78', 2.2, 'M8 -22L22 14'),
-        p('#5a3424', 'M-20 22Q-14 12 0 12Q14 12 20 22Q22 38 12 44H-12Q-22 38 -20 22Z'),
-        p('#1c0d09', 'M20 22Q22 38 12 44H0Q14 32 10 14Q17 16 20 22Z', 0, 'opacity=".7"'),
-        p('#fff', 'M-12 17Q-4 13.5 5 15Q-2 17 -10 20Z', 0, 'opacity=".22"'),
-        both(p(LN, 'M4 22Q10 17 14 22Q10 28 4 26Z', 0)),
-        l(LN, 1.6, 'M-13 37Q0 33 14 37M0 28V34'),
-        both(p('#e8dcc4', 'M9 37L12 29L15 37Z', 0.9)),
-        `<path d="M-5 25A7 7 0 1 0 5 25" fill="none" stroke="${LN}" stroke-width="4"/><path d="M-5 25A7 7 0 1 0 5 25" fill="none" stroke="${g}" stroke-width="2.2"/>`,
-        locks(beard, m),
-        shine(beard, mh, 1.2),
-        locks(
-          [
-            [-8, -34, -26, -24, -26, -8, 12],
-            [0, -36, -8, -22, -6, -6, 12],
-            [8, -36, 10, -22, 8, -7, 12],
-            [14, -34, 28, -24, 27, -8, 12],
-          ],
-          m,
-        ),
-      )
-    );
-  },
   /* Seraphe: schwarzes langes Haar, zerbrochener Eisenkranz, Krähenfedern */
   crow(s) {
     const d = build(s, 1),
@@ -1687,8 +1008,7 @@ export const HERO_ART = {
     );
   },
 };
-const DARK = new Set(['crow', 'ash', 'frost', 'grave', 'moon']);
 
 /* Fertige Figur mit Verwandlung, k = Größe */
 export const heroSvg = (id, stage, x, y, k) =>
-  `<g transform="translate(${x} ${y}) scale(${k})">${at('translate(0 10) scale(1.3)', power(stage, DARK.has(id)))}${HERO_ART[id](stage)}${at('translate(0 20) scale(1.3)', powerFront(stage))}</g>`;
+  `<g transform="translate(${x} ${y}) scale(${k})">${at('translate(0 10) scale(1.3)', power(stage))}${HERO_ART[id](stage)}${at('translate(0 20) scale(1.3)', powerFront(stage))}</g>`;

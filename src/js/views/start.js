@@ -9,7 +9,7 @@ import { formatSetCount, startOfWeek, suggest } from '../stats.js';
 import { openSheet } from '../render.js';
 import { shortChoices, shortenDay } from '../short-workout.js';
 import { groupOf } from '../supersets.js';
-import { sceneHtml } from '../theme.js';
+import { activeTheme, sceneHtml } from '../theme.js';
 import { activeHero } from './hero.js';
 import { escapeHtml, formatNumber, now } from '../utils.js';
 
@@ -22,7 +22,7 @@ export function startView() {
     days = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
   const wn = new Set(wk.map((l) => new Date(l.t).toDateString()));
   const scene = sceneHtml();
-  return `<div class="field${scene ? ' has' : ''}" data-c="${d.c}">${scene ? (activeHero() ? `<button class="scene" data-act="hero" aria-label="${activeHero().n} ansehen">${scene}</button>` : `<div class="scene">${scene}</div>`) : ''}<div class="w">
+  return `<div class="field${scene ? ' has' : ''}" data-c="${d.c}">${scene ? (activeHero() ? `<button class="scene" data-act="hero" aria-label="${activeHero().n} ansehen">${scene}</button>` : `<div class="scene${activeTheme().tall ? ' tall' : ''}">${scene}</div>`) : ''}<div class="w">
    <div class="sp top"><button class="pal" data-act="design" aria-label="Design ändern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON_PATHS.palette}"/></svg>PlateLore</button><span>${wk.length} von ${state.plan.freq} diese Woche</span></div>
    <div class="week">${days
      .map((n, i) => {

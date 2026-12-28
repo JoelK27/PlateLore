@@ -10,9 +10,11 @@ import { save, state, ui } from './state.js';
 import { shortenDay } from './short-workout.js';
 import { workingSets } from './stats.js';
 import { groupOf, isLinked, moveUp, snapshot, tidyGroups, toggleLink } from './supersets.js';
-import { cleanTheme, ensureOwnTheme, removeThemeImage } from './theme.js';
+import { cleanTheme, ensureOwnTheme } from './theme.js';
+import { removeThemeImage } from './theme-image.js';
 import { $, escapeHtml, now, uid } from './utils.js';
 import { openExercise, openPicker, refreshLibrary } from './views/library.js';
+import { cropPreset } from './views/crop.js';
 import { openDesign } from './views/design.js';
 import { openHero } from './views/hero.js';
 import { openDay } from './views/plan.js';
@@ -534,6 +536,9 @@ export const actions = {
     state.theme = cleanTheme({ ...state.theme, [b.dataset.f]: b.dataset.k });
     save();
     render();
+  },
+  crop(b) {
+    cropPreset(+b.dataset.z);
   },
   noimage() {
     removeThemeImage();

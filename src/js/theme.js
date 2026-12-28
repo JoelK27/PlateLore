@@ -3,50 +3,12 @@ import { formOf } from '../../data/heroes.js';
 import { BASES, FONTS, THEMES } from '../../data/themes.js';
 import { SCENE_IDS, sceneSvg } from './components/scenes.js';
 import { state } from './state.js';
+import { imageHtml, themeImage } from './theme-image.js';
 import { $ } from './utils.js';
 
-const IMAGE_KEY = 'platelore.image';
 const DAYS = ['push', 'pull', 'legs', 'full'];
 const HEX = /^#[0-9a-f]{6}$/i;
-
-/* ---------- Eigenes Bild: bleibt nur auf diesem Gerät ---------- */
-export const themeImage = () => {
-  try {
-    const v = localStorage.getItem(IMAGE_KEY) || '';
-    return /^data:image\/jpeg;base64,[\w+/=]+$/.test(v) ? v : '';
-  } catch (e) {
-    return '';
-  }
-};
-
-export function removeThemeImage() {
-  try {
-    localStorage.removeItem(IMAGE_KEY);
-  } catch (e) {}
-}
-
-export function storeThemeImage(file) {
-  return new Promise((resolve, reject) => {
-    const img = new Image(),
-      url = URL.createObjectURL(file);
-    img.onerror = reject;
-    img.onload = () => {
-      const scale = Math.min(1, 1100 / Math.max(img.width, img.height)),
-        c = document.createElement('canvas');
-      c.width = Math.round(img.width * scale);
-      c.height = Math.round(img.height * scale);
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      try {
-        localStorage.setItem(IMAGE_KEY, c.toDataURL('image/jpeg', 0.78));
-        resolve();
-      } catch (e) {
-        reject(e);
-      }
-    };
-    img.src = url;
-  });
-}
+const between = (v, max, other) => (typeof v === 'number' && v >= 0 && v <= max ? v : other);
 
 /* ---------- Design zusammenstellen ---------- */
 /* Eigenes Design kann aus einem Backup kommen: nur bekannte Werte übernehmen */
@@ -59,7 +21,11 @@ export function cleanTheme(t) {
     mode: ['auto', 'light', 'dark'].includes(t.mode) ? t.mode : 'auto',
     font: Object.hasOwn(FONTS, t.font) ? t.font : 'archivo',
     scene: t.scene === 'image' || SCENE_IDS.includes(t.scene) ? t.scene : '',
-    pos: ['top', 'center', 'bottom'].includes(t.pos) ? t.pos : 'center',
+    /* Ausschnitt des eigenen Bildes, siehe theme-image.js; pos stammt aus älteren Versionen */
+    x: between(t.x, 1, 0.5),
+    y: between(t.y, 1, { top: 0, bottom: 1 }[t.pos] ?? 0.5),
+    z: between(t.z, 3, 1),
+    tall: !!t.tall,
   };
 }
 
@@ -76,8 +42,7 @@ export function ensureOwnTheme() {
 
 export function sceneHtml(t = activeTheme()) {
   if (t.scene !== 'image') return sceneSvg(t.scene, formOf(state.logs.length));
-  const src = themeImage();
-  return src ? `<img src="${src}" alt="" style="object-position:center ${t.pos}">` : '';
+  return themeImage() ? imageHtml(t, themeImage()) : '';
 }
 
 /* ---------- Farben: Text bleibt immer lesbar ---------- */

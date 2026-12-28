@@ -2,7 +2,9 @@ import { FONTS, THEMES } from '../../../data/themes.js';
 import { SCENE_IDS } from '../components/scenes.js';
 import { openSheet } from '../render.js';
 import { state } from '../state.js';
-import { cleanTheme, sceneHtml, themeId, themeImage } from '../theme.js';
+import { cleanTheme, sceneHtml, themeId } from '../theme.js';
+import { imageHtml, themeImage } from '../theme-image.js';
+import { MAX_ZOOM } from './crop.js';
 
 const card = (id, t, name, text) => {
   const on = themeId() === id;
@@ -19,7 +21,7 @@ const card = (id, t, name, text) => {
       .join('')}${on ? '<em>Aktiv</em>' : ''}</span></span></button>`;
 };
 
-/* Gruppe: '' = Welten mit Figur, 'grim' = düster, 'calm' = ohne Figur */
+/* Gruppe: '' = Original, 'grim' = düster, 'calm' = ohne Figur */
 const cards = (group) =>
   Object.entries(THEMES)
     .filter(([, x]) => (x.grim ? 'grim' : x.calm ? 'calm' : '') === group)
@@ -56,16 +58,19 @@ export function openDesign() {
       ${choice('scene', [['', 'Keins'], ...SCENE_IDS.map((s) => [s, Object.values(THEMES).find((x) => x.scene === s).n]), ...(themeImage() ? [['image', 'Eigenes Bild']] : [])], t.scene)}
       <div class="row" style="margin-top:10px"><label class="btn" style="position:relative">${themeImage() ? 'Anderes Bild wählen' : 'Eigenes Bild wählen'}<input type="file" id="tf" accept="image/*" style="position:absolute;inset:0;opacity:0;width:100%;cursor:pointer"></label>${themeImage() ? '<button class="btn l" data-act="noimage">Bild löschen</button>' : ''}</div>
       ${
-        t.scene === 'image'
-          ? `<p class="s" style="margin:14px 0 8px">Ausschnitt</p>${choice(
-              'pos',
-              [
-                ['top', 'Oben'],
-                ['center', 'Mitte'],
-                ['bottom', 'Unten'],
-              ],
-              t.pos,
-            )}`
+        t.scene === 'image' && themeImage()
+          ? `<div class="crop${t.tall ? ' tall' : ''}" tabindex="0" role="group" aria-label="Ausschnitt, mit den Pfeiltasten verschieben">${imageHtml(t, themeImage())}</div>
+      <p class="mute s" style="margin:8px 0 0">Bild mit dem Finger verschieben, mit zwei Fingern oder dem Regler vergrößern.</p>
+      <label class="zm">Zoom<input type="range" id="tz" min="0" max="${MAX_ZOOM}" step="0.01" value="${t.z}"></label>
+      <div class="seg"><button data-act="crop" data-z="1">Rahmen füllen</button><button data-act="crop" data-z="0">Ganzes Bild zeigen</button></div>
+      <p class="s" style="margin:14px 0 8px">Höhe auf der Startseite</p>${choice(
+        'tall',
+        [
+          ['', 'Flach'],
+          ['1', 'Hoch'],
+        ],
+        t.tall ? '1' : '',
+      )}`
           : ''
       }
       <p class="mute s" style="margin-top:10px">Das Bild bleibt auf diesem Gerät und ist nicht im Backup enthalten.</p>

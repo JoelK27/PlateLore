@@ -1,5 +1,5 @@
 // PlateLore: Offline-Cache. Bei jeder neuen Version VERSION erhöhen.
-const VERSION = 'plate-lore-v11';
+const VERSION = 'plate-lore-v13';
 // Neue Dateien hier eintragen, sonst fehlen sie offline.
 const CORE = [
   './',
@@ -31,6 +31,7 @@ const CORE = [
   './src/js/backup.js',
   './src/js/supersets.js',
   './src/js/theme.js',
+  './src/js/theme-image.js',
   './src/js/components/body-map.js',
   './src/js/components/chart.js',
   './src/js/components/heroes.js',
@@ -48,6 +49,7 @@ const CORE = [
   './src/js/stats.js',
   './src/js/utils.js',
   './src/js/views/library.js',
+  './src/js/views/crop.js',
   './src/js/views/design.js',
   './src/js/views/hero.js',
   './src/js/views/plan.js',
@@ -68,7 +70,9 @@ self.addEventListener('activate', (e) => {
     caches
       .keys()
       .then((ks) =>
-        Promise.all(ks.filter((k) => k.startsWith('gym-') && k !== VERSION).map((k) => caches.delete(k))),
+        Promise.all(
+          ks.filter((k) => /^(gym|plate-lore)-/.test(k) && k !== VERSION).map((k) => caches.delete(k)),
+        ),
       )
       .then(() => self.clients.claim()),
   );
