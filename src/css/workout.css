@@ -59,10 +59,6 @@ nav [aria-current='page'] svg {
   color: var(--f);
   font-weight: 700;
 }
-[data-c='legs'] .fin,
-[data-c='legs'] .dk .go {
-  color: #f2be00;
-}
 .pg {
   display: flex;
   gap: 3px;

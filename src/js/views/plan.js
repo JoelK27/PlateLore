@@ -7,6 +7,7 @@ import { dayOf, estimateMinutes } from '../plan.js';
 import { openSheet } from '../render.js';
 import { state, ui } from '../state.js';
 import { groupOf, isLinked } from '../supersets.js';
+import { activeTheme, themeId } from '../theme.js';
 import { escapeHtml, formatNumber } from '../utils.js';
 
 export function planView() {
@@ -40,6 +41,7 @@ export function planView() {
   )}<p class="mute s" style="margin:10px 0 14px">${GOALS[ui.planDraft.goal].d}</p>
   <div class="row"><button class="btn" data-act="gen">Plan ersetzen</button>${state.old ? '<button class="btn l" data-act="oldplan">Vorigen Plan zurückholen</button>' : ''}</div>
   <h2>Einstellungen</h2>
+  <button class="opt" style="width:100%" data-act="design"><span>Design</span><b>${themeId() === 'own' ? 'Eigenes Design' : activeTheme().n}</b></button>
   <label class="opt">Ton am Ende der Pause<input type="checkbox" data-set="snd" ${state.set.snd ? 'checked' : ''}></label>
   <label class="opt">Vibration (nur Android)<input type="checkbox" data-set="vib" ${state.set.vib ? 'checked' : ''}></label>
   <label class="opt">Bildschirm im Training anlassen<input type="checkbox" data-set="wl" ${state.set.wl ? 'checked' : ''}></label>

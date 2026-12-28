@@ -1,6 +1,7 @@
 import { UNIT_LABELS } from '../../../data/equipment.js';
 import { backupDue, logsSinceBackup } from '../backup.js';
 import { bodyMap, muscleHeat } from '../components/body-map.js';
+import { ICON_PATHS } from '../components/icons.js';
 import { exerciseInfo } from '../exercises.js';
 import { dayOf, estimateMinutes, nextDay } from '../plan.js';
 import { state, ui } from '../state.js';
@@ -8,6 +9,8 @@ import { formatSetCount, startOfWeek, suggest } from '../stats.js';
 import { openSheet } from '../render.js';
 import { shortChoices, shortenDay } from '../short-workout.js';
 import { groupOf } from '../supersets.js';
+import { sceneHtml } from '../theme.js';
+import { activeHero } from './hero.js';
 import { escapeHtml, formatNumber, now } from '../utils.js';
 
 export function startView() {
@@ -18,8 +21,9 @@ export function startView() {
     wk = state.logs.filter((l) => l.t >= +m),
     days = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
   const wn = new Set(wk.map((l) => new Date(l.t).toDateString()));
-  return `<div class="field" data-c="${d.c}"><div class="w">
-   <div class="sp top"><span>PlateLore</span><span>${wk.length} von ${state.plan.freq} diese Woche</span></div>
+  const scene = sceneHtml();
+  return `<div class="field${scene ? ' has' : ''}" data-c="${d.c}">${scene ? (activeHero() ? `<button class="scene" data-act="hero" aria-label="${activeHero().n} ansehen">${scene}</button>` : `<div class="scene">${scene}</div>`) : ''}<div class="w">
+   <div class="sp top"><button class="pal" data-act="design" aria-label="Design ändern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON_PATHS.palette}"/></svg>PlateLore</button><span>${wk.length} von ${state.plan.freq} diese Woche</span></div>
    <div class="week">${days
      .map((n, i) => {
        const x = new Date(m);

@@ -41,7 +41,8 @@ export function normalizeState(d) {
     custom: Array.isArray(d.custom) ? d.custom : [],
     notes: d.notes || {},
     backup: d.backup && d.backup.t >= 0 ? d.backup : { t: 0 },
-    set: { snd: true, vib: true, wl: true, bar: 20, ...(d.set || {}) },
+    set: { snd: true, vib: true, wl: true, bar: 20, skin: 'classic', fx: true, ...(d.set || {}) },
+    theme: d.theme && typeof d.theme === 'object' ? d.theme : null,
   };
   if (d.v !== 2) {
     if (d.run && d.run.ex) {

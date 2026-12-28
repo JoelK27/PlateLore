@@ -2,6 +2,7 @@
 import { drawChart } from './components/chart.js';
 import { iconButton } from './components/icons.js';
 import { state, ui } from './state.js';
+import { applyTheme } from './theme.js';
 import { $ } from './utils.js';
 import { libraryView } from './views/library.js';
 import { planView } from './views/plan.js';
@@ -27,6 +28,7 @@ export function closeSheet() {
 }
 
 export function render() {
+  applyTheme();
   const run = state.run && ui.runOpen && ui.tab === 'start';
   $('app').innerHTML = run
     ? workoutView()

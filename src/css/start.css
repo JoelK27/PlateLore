@@ -70,9 +70,6 @@
   font-size: 19px;
   width: 100%;
 }
-[data-c='legs'].field .btn {
-  color: #f2be00;
-}
 /* Rotation als beladene Hantelstange */
 .bar {
   position: relative;

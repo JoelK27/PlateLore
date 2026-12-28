@@ -5,7 +5,7 @@
     <title>PlateLore</title>
     <meta
       name="claude:search"
-      content="Ein Trainings-Logbuch fürs Fitnessstudio mit Push/Pull/Beine-Plan für 4 bis 6 Trainings pro Woche. Sätze werden in einer Tabelle mit den Werten vom letzten Mal abgehakt, danach startet die Pause. Dazu über 440 Übungen mit Suche, Muskelkarte, Scheibenanzeige, automatische Steigerung, Kalender und Fortschrittskurven. Kräftige Farbflächen in Hantelscheiben-Farben, ähnlich Strong oder Hevy."
+      content="Ein Trainings-Logbuch fürs Fitnessstudio mit Push/Pull/Beine-Plan für 4 bis 6 Trainings pro Woche. Sätze werden in einer Tabelle mit den Werten vom letzten Mal abgehakt, danach startet die Pause. Dazu über 440 Übungen mit Suche, Muskelkarte, Scheibenanzeige, automatische Steigerung, Kalender und Fortschrittskurven. Kräftige Farbflächen in Hantelscheiben-Farben, ähnlich Strong oder Hevy. Dazu wählbare Designs mit gezeichneten Anime-Welten und ein Baukasten für eigene Farben, Schrift und Bild."
     />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -19,6 +19,8 @@
     <link rel="stylesheet" href="src/css/start.css" />
     <link rel="stylesheet" href="src/css/workout.css" />
     <link rel="stylesheet" href="src/css/pages.css" />
+    <link rel="stylesheet" href="src/css/themes.css" />
+    <style id="skin"></style>
   </head>
   <body>
     <main id="app"></main>
@@ -45,6 +47,7 @@
     </nav>
     <div id="sheet" role="dialog" aria-modal="true" tabindex="-1" hidden></div>
     <div id="focus" hidden></div>
+    <div id="fx" aria-hidden="true"></div>
     <div id="toast" role="status" hidden><span id="tmsg"></span><button id="tundo">Rückgängig</button></div>
     <script type="module" src="src/js/main.js"></script>
   </body>

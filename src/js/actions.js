@@ -10,8 +10,11 @@ import { save, state, ui } from './state.js';
 import { shortenDay } from './short-workout.js';
 import { workingSets } from './stats.js';
 import { groupOf, isLinked, moveUp, snapshot, tidyGroups, toggleLink } from './supersets.js';
+import { cleanTheme, ensureOwnTheme, removeThemeImage } from './theme.js';
 import { $, escapeHtml, now, uid } from './utils.js';
 import { openExercise, openPicker, refreshLibrary } from './views/library.js';
+import { openDesign } from './views/design.js';
+import { openHero } from './views/hero.js';
 import { openDay } from './views/plan.js';
 import { openLog } from './views/progress.js';
 import { openShort } from './views/start.js';
@@ -509,6 +512,34 @@ export const actions = {
     render();
     scrollTo(0, 0);
     toast('Voriger Plan ist wieder aktiv');
+  },
+  hero() {
+    openHero();
+  },
+  design() {
+    openDesign();
+  },
+  skin(b) {
+    state.set.skin = b.dataset.k;
+    save();
+    render();
+  },
+  ownstart() {
+    ensureOwnTheme();
+    save();
+    render();
+    $('own').scrollIntoView({ block: 'start' });
+  },
+  own(b) {
+    state.theme = cleanTheme({ ...state.theme, [b.dataset.f]: b.dataset.k });
+    save();
+    render();
+  },
+  noimage() {
+    removeThemeImage();
+    if (state.theme.scene === 'image') state.theme.scene = '';
+    save();
+    render();
   },
   exp() {
     saveBackupFile();

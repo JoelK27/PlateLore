@@ -20,6 +20,9 @@ import {
   workingSets,
 } from '../stats.js';
 import { groupOf, groupRest, groupRound, nextInGroup, tidyGroups } from '../supersets.js';
+import { impact, sceneHtml } from '../theme.js';
+import { activeHero } from './hero.js';
+import { formOf } from '../../../data/heroes.js';
 import { $, escapeHtml, formatDate, formatNumber, formatTime, now, uid } from '../utils.js';
 
 export function createRunExercise(e) {
@@ -210,6 +213,7 @@ export function toggleSet(j) {
     return;
   }
   r.ok = true;
+  impact();
   const from = R.cur,
     inGroup = groupOf(R.ex, R.cur).length > 1,
     next = inGroup && nextInGroup(R.ex, R.cur, r);
@@ -284,11 +288,15 @@ export function finishWorkout() {
     lock && lock.release();
   } catch (e) {}
   save();
+  const hero = activeHero(),
+    form = formOf(state.logs.length),
+    newForm = hero && form > formOf(state.logs.length - 1) ? hero.f[form] : '';
   ui.sheets = [
     () => ({
       t: 'Zusammenfassung',
       h: `<div class="field" data-c="${log.c}" style="margin-inline:-16px;padding:20px 16px"><div class="hero" style="margin:0"><div><h1 style="font-size:clamp(26px,8.6vw,64px);margin:0">Geschafft</h1><p>${escapeHtml(log.name)}, ${formatDate(log.t)}</p></div>${bodyMap(muscleHeat(ex.map((e) => e.name)), 'Trainierte Muskeln')}</div></div>
    <div class="kp" style="margin:22px 0"><div><b class="n">${logMinutes(log)}</b><span>Minuten</span></div><div><b class="n">${countSets(log)}</b><span>Arbeitssätze</span></div><div><b class="n">${formatNumber(Math.round(logVolume(log)))}</b><span>kg bewegt</span></div></div>
+   ${newForm ? `<h2>Verwandlung!</h2><button class="hs" data-c="${log.c}" data-act="hero" aria-label="${hero.n} ansehen">${sceneHtml()}</button><p style="margin-top:10px">${hero.n} hat eine neue Form erreicht: „${newForm}“.</p>` : ''}
    ${prs.length ? `<h2>${prs.length === 1 ? 'Neue Bestleistung' : prs.length + ' neue Bestleistungen'}</h2>${prs.map((p) => `<div class="pr"><b>${escapeHtml(p[0])}</b><div>${p[1]}</div></div>`).join('')}` : ''}
    <div class="row" style="margin-top:22px"><button class="btn" data-act="close">Fertig</button><button class="btn l" data-act="undofin">Zurück ins Training</button></div>`,
     }),

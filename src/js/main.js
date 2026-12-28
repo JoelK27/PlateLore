@@ -10,6 +10,7 @@ import { dayOf } from './plan.js';
 import { closeSheet, render } from './render.js';
 import { loadState, save, state, ui } from './state.js';
 import { formatSet } from './stats.js';
+import { cleanTheme, storeThemeImage } from './theme.js';
 import { $, formatNumber, parseNumber } from './utils.js';
 import { refreshLibrary } from './views/library.js';
 import { activeSetIndex, tick } from './views/workout.js';
@@ -46,6 +47,24 @@ document.addEventListener('change', (ev) => {
     d = t.dataset;
   if (t.id === 'bf') {
     if (t.files[0]) t.files[0].text().then(restoreBackup, () => toast('Datei konnte nicht gelesen werden'));
+    return;
+  }
+  if (t.id === 'tf') {
+    if (t.files[0])
+      storeThemeImage(t.files[0]).then(
+        () => {
+          state.theme = { ...cleanTheme(state.theme), scene: 'image' };
+          save();
+          render();
+        },
+        () => toast('Das Bild konnte nicht gespeichert werden'),
+      );
+    return;
+  }
+  if (d.tc) {
+    state.theme = cleanTheme({ ...state.theme, c: { ...state.theme.c, [d.tc]: t.value } });
+    save();
+    render();
     return;
   }
   if (d.set) {
